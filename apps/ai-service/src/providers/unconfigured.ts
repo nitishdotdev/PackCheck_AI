@@ -115,11 +115,10 @@ export function createAiProvider(name: string, env?: AiServiceEnv): AiExtraction
         pipelineConfig(defaults, 'gemini-vision', 'gemini-1.5-flash'),
       );
     }
-    // In dev / demo fallback mode, provide DemoSpecimen provider
-    return new EvidenceExtractionPipeline(
-      new DemoSpecimenOcrProvider(),
-      pipelineConfig(defaults, 'demo-specimen', 'demo-specimen-v1'),
-    );
+    // Unconfigured mode: no OCR is invented. Every result is empty and
+    // flagged unknown/retake, so the API routes the case to human review.
+    // Demo data is only produced when AI_PROVIDER=demo is set explicitly.
+    return new UnconfiguredAiProvider();
   }
 
   if (name === 'test-fixture') {

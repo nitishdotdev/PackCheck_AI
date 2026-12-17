@@ -165,6 +165,16 @@ export function InspectionDetailScreen() {
           }`,
         }}
       >
+        {extractions?.run?.provider === 'demo-specimen' && (
+          <div role="status" className="mode-banner mode-banner-demo">
+            <strong>DEMO DATA.</strong> OCR text on this page is simulated for demonstration. It is not an analysis of this package.
+          </div>
+        )}
+        {extractions?.run?.provider === 'unconfigured' && (
+          <div role="status" className="mode-banner mode-banner-unconfigured">
+            <strong>AI OCR NOT CONFIGURED.</strong> No text was extracted and no analysis was performed. Manual review is required.
+          </div>
+        )}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>

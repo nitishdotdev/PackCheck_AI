@@ -628,3 +628,22 @@ body {
   padding: 1.5rem;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
 }
+
+/* Operating-mode banners: demo data and unconfigured states must never look like a real analysis. */
+.mode-banner {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.mode-banner-demo {
+  border: 1px dashed var(--accent-saffron);
+  background: rgba(245, 158, 11, 0.12);
+  color: #fde68a;
+}
+.mode-banner-unconfigured {
+  border: 1px solid var(--accent-red);
+  background: rgba(239, 68, 68, 0.12);
+  color: #fecaca;
+}
