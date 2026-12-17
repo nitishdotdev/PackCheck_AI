@@ -50,6 +50,30 @@ export function assertSafeImageUpload(mimeType: string, byteSize: number): void 
   }
 }
 
+/**
+ * Identify an image by its file signature. The client-supplied Content-Type is
+ * never trusted on its own: the stored bytes must match the declared type.
+ */
+export function sniffImageMime(bytes: Buffer): string | null {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return 'image/jpeg';
+  }
+  if (
+    bytes.length >= 8 &&
+    bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  ) {
+    return 'image/png';
+  }
+  if (
+    bytes.length >= 12 &&
+    bytes.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    bytes.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'image/webp';
+  }
+  return null;
+}
+
 export class LocalObjectStorage implements ObjectStorage {
   constructor(private readonly rootDir: string) {}
 
@@ -60,8 +84,15 @@ export class LocalObjectStorage implements ObjectStorage {
     bytes: Buffer;
   }): Promise<StoredObject> {
     assertSafeImageUpload(input.mimeType, input.bytes.length);
+    const detected = sniffImageMime(input.bytes);
+    if (detected === null || detected !== input.mimeType) {
+      throw badRequest('Image content does not match its declared type', {
+        declared: input.mimeType,
+        detected,
+      });
+    }
     const originalFilename = sanitizeFilename(input.originalFilename);
-    const ext = MIME_EXTENSION[input.mimeType] ?? 'bin';
+    const ext = MIME_EXTENSION[detected] ?? 'bin';
     const storageKey = path.posix.join('inspections', input.inspectionId, `${randomUUID()}.${ext}`);
     const absolute = path.resolve(this.rootDir, storageKey);
     const root = path.resolve(this.rootDir);
