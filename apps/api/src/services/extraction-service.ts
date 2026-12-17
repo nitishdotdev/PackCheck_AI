@@ -1,5 +1,6 @@
 import path from 'node:path';
 import {
+  ruleEngineInputSchema,
   AiProviderError,
   canTransitionInspectionStatus,
   overallOutcomeFrom,
@@ -132,7 +133,8 @@ export class ExtractionService {
           referenceDate: inspection.referenceDate,
           packageContext: (result.packageClassification?.flags as unknown as Record<string, unknown>) ?? {},
           extractedFields: result.fields,
-          selectedRuleVersions: activeRules as any,
+          // Validate rule versions at the boundary; the engine accepts only known validation operators.
+          selectedRuleVersions: ruleEngineInputSchema.shape.selectedRuleVersions.parse(activeRules),
         });
 
         await this.findings.saveInspectionFindings(
@@ -147,7 +149,7 @@ export class ExtractionService {
             reviewerState: 'pending',
             evidence: f.evidence.map((ev) => ({
               imageId: ev.imageId,
-              boundingBox: ev.box as any,
+              boundingBox: ev.box,
               extractedFieldKey: ev.extractedFieldKey,
               ocrSnippet: ev.ocrSnippet,
               cropStorageKey: null,

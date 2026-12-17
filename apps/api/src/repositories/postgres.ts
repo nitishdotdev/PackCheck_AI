@@ -31,7 +31,7 @@ import type {
   ReviewDecision,
   ReviewerState,
 } from '@packcheck/shared';
-import { paginateOffset, parseBoundingBox } from '@packcheck/shared';
+import { paginateOffset, parseBoundingBox, type BoundingBox } from '@packcheck/shared';
 import { notFound } from '../errors.js';
 import type {
   ActiveRuleVersionRecord,
@@ -531,7 +531,7 @@ export class PostgresFindingRepository implements FindingRepository {
       reviewerState?: ReviewerState;
       evidence: Array<{
         imageId: string;
-        boundingBox: any;
+        boundingBox: BoundingBox | null;
         extractedFieldKey: string | null;
         ocrSnippet: string | null;
         cropStorageKey?: string | null;
@@ -836,7 +836,7 @@ export class PostgresRuleVersionRepository implements RuleVersionRepository {
     }));
   }
 
-  async listActiveVersions(referenceDate?: string): Promise<ActiveRuleVersionRecord[]> {
+  async listActiveVersions(): Promise<ActiveRuleVersionRecord[]> {
     const rows = await this.db
       .select({
         id: ruleVersions.id,

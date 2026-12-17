@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiListInspections, getStoredUser, type Inspection } from '../lib/api';
+import { errorMessage, apiListInspections, getStoredUser, type Inspection } from '../lib/api';
 
 export function DashboardScreen() {
   const user = getStoredUser();
@@ -17,8 +17,8 @@ export function DashboardScreen() {
     try {
       const res = await apiListInspections({ pageSize: 20 });
       setInspections(res.items || []);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load inspections');
+    } catch (err: unknown) {
+      setError(errorMessage(err, 'Failed to load inspections'));
     } finally {
       setLoading(false);
     }

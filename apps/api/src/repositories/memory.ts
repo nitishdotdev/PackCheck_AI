@@ -1,3 +1,5 @@
+import type { BoundingBox } from '@packcheck/shared';
+import type { ActiveRuleVersionRecord } from './types.js';
 import { randomUUID } from 'node:crypto';
 import {
   P0_RULE_CODES,
@@ -292,7 +294,7 @@ export class MemoryFindingRepository implements FindingRepository {
       reviewerState?: ReviewerState;
       evidence: Array<{
         imageId: string;
-        boundingBox: any;
+        boundingBox: BoundingBox | null;
         extractedFieldKey: string | null;
         ocrSnippet: string | null;
         cropStorageKey?: string | null;
@@ -460,7 +462,7 @@ export class MemoryRuleVersionRepository implements RuleVersionRepository {
     return this.rows.filter((row) => row.ruleId === ruleId);
   }
 
-  async listActiveVersions(referenceDate?: string): Promise<any[]> {
+  async listActiveVersions(): Promise<ActiveRuleVersionRecord[]> {
     return this.rows
       .filter((row) => row.status === 'active')
       .map((row) => ({

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiListInspections, type Inspection } from '../lib/api';
+import { errorMessage, apiListInspections, type Inspection } from '../lib/api';
 
 export function HistoryScreen() {
   const [inspections, setInspections] = useState<Inspection[]>([]);
@@ -22,8 +22,8 @@ export function HistoryScreen() {
         status: filterStatus === 'ALL' ? undefined : filterStatus,
       });
       setInspections(res.items || []);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load inspection history');
+    } catch (err: unknown) {
+      setError(errorMessage(err, 'Failed to load inspection history'));
     } finally {
       setLoading(false);
     }

@@ -1,4 +1,4 @@
-const API_BASE = (import.meta as any).env?.VITE_API_URL || '';
+const API_BASE = import.meta.env.VITE_API_URL || '';
 
 export type User = {
   id: string;
@@ -47,10 +47,10 @@ export type ExtractedField = {
 };
 
 export type ExtractionSnapshot = {
-  run: any;
+  run: Record<string, unknown>;
   fields: ExtractedField[];
-  ocr: Array<{ imageId: string; fullText: string; tokens: any[]; blocks: any[]; meanConfidence: number }>;
-  packageContext: { context?: Record<string, any>; unknownApplicability?: boolean } | null;
+  ocr: Array<{ imageId: string; fullText: string; tokens: unknown[]; blocks: unknown[]; meanConfidence: number }>;
+  packageContext: { context?: Record<string, unknown>; unknownApplicability?: boolean } | null;
 };
 
 export type FindingEvidence = {
@@ -234,8 +234,8 @@ export async function apiRegisterImage(inspectionId: string, input: { storageKey
   });
 }
 
-export async function apiRunExtraction(inspectionId: string): Promise<any> {
-  return request<any>(`/api/inspections/${inspectionId}/extract`, {
+export async function apiRunExtraction(inspectionId: string): Promise<unknown> {
+  return request<unknown>(`/api/inspections/${inspectionId}/extract`, {
     method: 'POST',
   });
 }
@@ -251,8 +251,8 @@ export async function apiGetFindings(inspectionId: string): Promise<Finding[]> {
 export async function apiReviewFinding(
   findingId: string,
   input: { decision: 'confirm' | 'reject' | 'edit'; note?: string; editedOutcome?: string },
-): Promise<{ finding: any; review: any }> {
-  return request<{ finding: any; review: any }>(`/api/findings/${findingId}/review`, {
+): Promise<{ finding: Finding; review: FindingReview }> {
+  return request<{ finding: Finding; review: FindingReview }>(`/api/findings/${findingId}/review`, {
     method: 'POST',
     body: JSON.stringify(input),
   });
@@ -276,4 +276,9 @@ export function apiGetImageOriginalUrl(imageId: string): string {
 // Regulatory Rules API
 export async function apiListRules(): Promise<{ items: RegulatoryRule[] }> {
   return request<{ items: RegulatoryRule[] }>('/api/regulatory/rules');
+}
+
+// Narrow an unknown thrown value to a user-facing message.
+export function errorMessage(err: unknown, fallback: string): string {
+  return err instanceof Error && err.message ? err.message : fallback;
 }

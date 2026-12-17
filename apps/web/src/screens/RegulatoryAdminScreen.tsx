@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { apiListRules, type RegulatoryRule } from '../lib/api';
+import { errorMessage, apiListRules, type RegulatoryRule } from '../lib/api';
 
 export function RegulatoryAdminScreen() {
   const [rules, setRules] = useState<RegulatoryRule[]>([]);
@@ -15,8 +15,8 @@ export function RegulatoryAdminScreen() {
     try {
       const res = await apiListRules();
       setRules(res.items || []);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load statutory rules matrix');
+    } catch (err: unknown) {
+      setError(errorMessage(err, 'Failed to load statutory rules matrix'));
     } finally {
       setLoading(false);
     }

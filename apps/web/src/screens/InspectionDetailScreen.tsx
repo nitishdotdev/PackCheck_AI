@@ -14,6 +14,7 @@ import {
   type ExtractionSnapshot,
   type Finding,
 } from '../lib/api';
+import { errorMessage } from '../lib/api';
 
 export function InspectionDetailScreen() {
   const { id } = useParams<{ id: string }>();
@@ -35,7 +36,6 @@ export function InspectionDetailScreen() {
 
   // Report state
   const [generatingReport, setGeneratingReport] = useState(false);
-  const [reportId, setReportId] = useState<string | null>(null);
 
   useEffect(() => {
     if (id) {
@@ -59,8 +59,8 @@ export function InspectionDetailScreen() {
       if (find.length > 0 && find[0]) {
         setSelectedFinding(find[0]);
       }
-    } catch (err: any) {
-      setError(err.message || 'Failed to load inspection details');
+    } catch (err: unknown) {
+      setError(errorMessage(err, 'Failed to load inspection details'));
     } finally {
       setLoading(false);
     }
@@ -81,8 +81,8 @@ export function InspectionDetailScreen() {
       setReviewingFinding(null);
       setReviewNote('');
       if (id) await loadInspectionData(id);
-    } catch (err: any) {
-      alert(`Review action failed: ${err.message}`);
+    } catch (err: unknown) {
+      alert(`Review action failed: ${errorMessage(err, 'Unknown error')}`);
     } finally {
       setReviewLoading(false);
     }
@@ -93,10 +93,9 @@ export function InspectionDetailScreen() {
     setGeneratingReport(true);
     try {
       const res = await apiGenerateReport(id);
-      setReportId(res.id);
       window.open(apiGetReportDownloadUrl(res.id), '_blank');
-    } catch (err: any) {
-      alert(`Report generation failed: ${err.message}`);
+    } catch (err: unknown) {
+      alert(`Report generation failed: ${errorMessage(err, 'Unknown error')}`);
     } finally {
       setGeneratingReport(false);
     }
@@ -470,7 +469,7 @@ export function InspectionDetailScreen() {
                 <select
                   className="form-input"
                   value={reviewDecision}
-                  onChange={(e) => setReviewDecision(e.target.value as any)}
+                  onChange={(e) => setReviewDecision(e.target.value === 'reject' ? 'reject' : e.target.value === 'edit' ? 'edit' : 'confirm')}
                 >
                   <option value="confirm">Confirm Finding (Endorse Potential Non-Compliance)</option>
                   <option value="reject">Reject Finding (False Positive / Not Actionable)</option>

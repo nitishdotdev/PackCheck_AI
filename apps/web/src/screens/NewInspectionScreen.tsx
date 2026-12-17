@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { apiCreateInspection, apiUploadImage, apiRunExtraction } from '../lib/api';
+import { errorMessage, apiCreateInspection, apiUploadImage, apiRunExtraction } from '../lib/api';
 
 const SAMPLE_PRESETS = [
   {
@@ -97,8 +97,8 @@ export function NewInspectionScreen() {
 
       // Redirect to Inspection Results page
       navigate(`/inspections/${inspection.id}`);
-    } catch (err: any) {
-      setError(err.message || 'Inspection pipeline failed. Please check backend.');
+    } catch (err: unknown) {
+      setError(errorMessage(err, 'Inspection pipeline failed. Please check backend.'));
       setIsProcessing(false);
     }
   };

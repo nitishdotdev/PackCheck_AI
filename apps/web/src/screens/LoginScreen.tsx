@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { apiLogin } from '../lib/api';
+import { errorMessage, apiLogin } from '../lib/api';
 
 export function LoginScreen() {
   const navigate = useNavigate();
@@ -16,8 +16,8 @@ export function LoginScreen() {
     try {
       await apiLogin(email, password);
       navigate('/dashboard');
-    } catch (err: any) {
-      setError(err.message || 'Login failed. Check backend connection.');
+    } catch (err: unknown) {
+      setError(errorMessage(err, 'Login failed. Check backend connection.'));
     } finally {
       setLoading(false);
     }
