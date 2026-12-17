@@ -50,7 +50,9 @@ export class GeminiVisionOcrProvider implements OcrProvider {
     let lastError: Error | null = null;
     for (const apiKey of validKeys) {
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.modelVersion}:generateContent?key=${apiKey}`;
+        // Key travels in a header, never in the URL, so it cannot leak through
+        // URL logs, proxies, or error messages that echo the request URL.
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.modelVersion}:generateContent`;
         const prompt = `You are an OCR extraction engine for packaged consumer commodities.
 Transcribe all text on this packaging label accurately line-by-line.
 Include all mandatory declarations (Manufacturer, Packer, Importer, Generic Name, Net Quantity, Mfg Date, Expiry/Best Before, MRP, Unit Sale Price, Consumer Care, Country of Origin).
@@ -58,7 +60,7 @@ Output plain text lines. Do not add commentary or make legal decisions.`;
 
         const request = fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
           body: JSON.stringify({
             contents: [
               {

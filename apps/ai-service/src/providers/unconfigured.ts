@@ -1,4 +1,5 @@
 import {
+  AiProviderError,
   UNCONFIGURED_AI_PROVIDER,
   emptyPackageContextFlags,
   type AiExtractionService,
@@ -103,10 +104,8 @@ export function createAiProvider(name: string, env?: AiServiceEnv): AiExtraction
         pipelineConfig(defaults, 'gemini-vision', 'gemini-1.5-flash'),
       );
     }
-    return new EvidenceExtractionPipeline(
-      new DemoSpecimenOcrProvider(),
-      pipelineConfig(defaults, 'demo-specimen', 'demo-specimen-v1'),
-    );
+    // An explicitly requested provider must not silently degrade to demo data.
+    throw new AiProviderError('MISSING_CREDENTIALS', 'No GEMINI_API_KEY provided for gemini-vision');
   }
 
   if (name === UNCONFIGURED_AI_PROVIDER) {
@@ -148,10 +147,7 @@ export function createAiProvider(name: string, env?: AiServiceEnv): AiExtraction
     );
   }
 
-  return new EvidenceExtractionPipeline(
-    new DemoSpecimenOcrProvider(),
-    pipelineConfig(defaults, 'demo-specimen', 'demo-specimen-v1'),
-  );
+  throw new Error(`Unknown AI provider: ${name}`);
 }
 
 export function createAiProviderFromEnv(env: AiServiceEnv): AiExtractionService {

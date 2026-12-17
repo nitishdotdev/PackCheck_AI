@@ -1,0 +1,18 @@
+{
+  "project": "PackCheck AI",
+  "canonical_repo": "nitishdotdev/PackCheck_AI",
+  "baseline_commit": "2b7914240a7afdf3c87203a641c4936ec61c3428",
+  "last_verified_utc": "2026-12-17T17:20:00Z",
+  "stage": "RESOLVING",
+  "findings": [
+    {"id": "F-01", "title": "Silent fabrication in provider factory", "category": "Technical debt (safety)", "severity": "high", "status": "Done", "workstream": "AI intelligence", "evidence": "failures.test.ts; unconfigured.ts", "verification": "npm test passes", "last_update": "2026-12-17"},
+    {"id": "F-02", "title": "Gemini API key in URL query string", "category": "Necessary security boundary", "severity": "high", "status": "Done", "workstream": "Security and privacy", "evidence": "apps/ai-service/src/providers/gemini.ts", "verification": "Key sent via x-goog-api-key header", "last_update": "2026-12-17"},
+    {"id": "F-03", "title": "Provider keys exposed by reference repo api/config.js", "category": "External dependency", "severity": "critical", "status": "Stuck", "workstream": "Security and privacy", "evidence": "Satyalabel api/config.js (not modified)", "verification": "Owner must rotate keys and remove endpoint", "last_update": "2026-12-17"},
+    {"id": "F-04", "title": "Demo fallback for default unconfigured provider", "category": "Human decision required", "severity": "medium", "status": "Stuck", "workstream": "AI intelligence", "evidence": "unconfigured.ts createAiProvider", "verification": "Owner decision D-004", "last_update": "2026-12-17"},
+    {"id": "F-05", "title": "28 lint errors", "category": "Technical debt", "severity": "medium", "status": "In progress", "workstream": "QA", "evidence": "npm run lint output", "verification": "npm run lint exit 0", "last_update": "2026-12-17"},
+    {"id": "F-06", "title": "28 npm audit findings (7 critical, 5 high)", "category": "Technical debt (security)", "severity": "high", "status": "In progress", "workstream": "Security and privacy", "evidence": "npm ci output", "verification": "npm audit triage recorded", "last_update": "2026-12-17"},
+    {"id": "F-07", "title": "P0 regulatory rules unverified", "category": "Missing information", "severity": "high", "status": "In progress", "workstream": "Regulatory intelligence", "evidence": "regulatory/rules/p0-catalog.json", "verification": "Official source citation per rule", "last_update": "2026-12-17"}
+  ],
+  "counts": {"total": 7, "done": 2, "in_progress": 3, "stuck": 2},
+  "production_gates_passed": 0
+}
