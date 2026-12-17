@@ -1,18 +1,28 @@
 # TASKS
 
-Status: Done = verified with evidence. In progress = being worked. Stuck = genuinely blocked.
+Status: Done = verified with evidence. In progress = being worked. Not started. Blocked = genuinely blocked.
 
 | ID | Task | Priority | Status | Notes |
 |---|---|---|---|---|
-| T-01 | Baseline lint/typecheck/test/build | P0 | Done | See VALIDATION.md |
-| T-02 | Fix unknown-provider fabrication | P0 | Done | F-01 |
-| T-03 | Move Gemini key to header | P0 | Done | F-02 |
-| T-04 | Fix 28 lint errors | P0 | In progress | F-05 |
-| T-05 | Triage 28 npm audit findings | P0 | Stuck on triage | F-06, not started |
-| T-06 | Upload validation and rate-limit audit | P0 | Not started | |
+| T-01 | Baseline lint/typecheck/test/build | P0 | Done | VALIDATION.md |
+| T-02 | Unknown-provider fabrication fix | P0 | Done | F-01 |
+| T-03 | Gemini key to header | P0 | Done | F-02 |
+| T-04 | Resolve 28 lint errors | P0 | Done | F-05 |
+| T-05a | Upgrade drizzle-orm and @fastify/jwt | P0 | Done | F-06 |
+| T-05b | Triage remaining audit findings | P0 | Done | AUDIT F-06 table; 4 moderate production items still to classify |
+| T-05c | Classify 4 remaining moderate production findings | P0 | Not started | |
+| T-06 | Upload MIME/signature verification | P0 | Done | F-08, 5 tests |
+| T-06a | Image dimension (decompression-bomb) limit | P0 | Not started | F-09 |
+| T-06b | Per-request file-count limit | P0 | Not started | F-09 |
+| T-06c | General rate limiting on upload and extraction | P0 | Not started | F-09; login already limited |
 | T-07 | Prompt-injection review of extracted text | P0 | Not started | |
-| T-08 | Verify 15 P0 regulatory rules against official sources | P1 | Not started | F-07 |
-| T-09 | Decide demo-fallback policy | P1 | Blocked on owner | D-004 |
+| T-08 | Verify 15 P0 regulatory rules; add effective-date filtering | P1 | Not started | F-07; effective-date filter absent |
+| T-09 | Demo/unconfigured mode separation | P1 | Done | D-004; banners need end-to-end check |
 | T-10 | Accessibility and UX audit of web app | P2 | Not started | |
 | T-11 | Lab performance measurement | P3 | Not started | |
-| T-12 | Hackathon demo mode (labelled) | P5 | Not started | |
+| T-12 | Hackathon demo mode review | P5 | Not started | |
+| T-13 | Migrate zod 3 to 4 | P1 | Not started | F-06; mitigate with body/collection bounds first |
+| T-14 | Migrate vitest 5 (clears dev-tooling criticals) | P1 | Not started | F-06 dev tooling |
+| T-15 | Confirm the banner renders for a real demo run | P1 | Not started | Needs running stack |
+| T-16 | Open draft PR for branch | P0 | Blocked | See BLOCKERS below |
+| T-17 | Raise minimum JWT_SECRET length and document production requirement | P1 | Not started | F-09 |

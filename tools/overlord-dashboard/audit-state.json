@@ -2,17 +2,135 @@
   "project": "PackCheck AI",
   "canonical_repo": "nitishdotdev/PackCheck_AI",
   "baseline_commit": "2b7914240a7afdf3c87203a641c4936ec61c3428",
-  "last_verified_utc": "2026-12-17T17:20:00Z",
-  "stage": "RESOLVING",
+  "last_verified_utc": "2026-12-17T17:35:04.150Z",
+  "stage": "VERIFIED",
   "findings": [
-    {"id": "F-01", "title": "Silent fabrication in provider factory", "category": "Technical debt (safety)", "severity": "high", "status": "Done", "workstream": "AI intelligence", "evidence": "failures.test.ts; unconfigured.ts", "verification": "npm test passes", "last_update": "2026-12-17"},
-    {"id": "F-02", "title": "Gemini API key in URL query string", "category": "Necessary security boundary", "severity": "high", "status": "Done", "workstream": "Security and privacy", "evidence": "apps/ai-service/src/providers/gemini.ts", "verification": "Key sent via x-goog-api-key header", "last_update": "2026-12-17"},
-    {"id": "F-03", "title": "Provider keys exposed by reference repo api/config.js", "category": "External dependency", "severity": "critical", "status": "Stuck", "workstream": "Security and privacy", "evidence": "Satyalabel api/config.js (not modified)", "verification": "Owner must rotate keys and remove endpoint", "last_update": "2026-12-17"},
-    {"id": "F-04", "title": "Demo fallback for default unconfigured provider", "category": "Human decision required", "severity": "medium", "status": "Stuck", "workstream": "AI intelligence", "evidence": "unconfigured.ts createAiProvider", "verification": "Owner decision D-004", "last_update": "2026-12-17"},
-    {"id": "F-05", "title": "28 lint errors", "category": "Technical debt", "severity": "medium", "status": "In progress", "workstream": "QA", "evidence": "npm run lint output", "verification": "npm run lint exit 0", "last_update": "2026-12-17"},
-    {"id": "F-06", "title": "28 npm audit findings (7 critical, 5 high)", "category": "Technical debt (security)", "severity": "high", "status": "In progress", "workstream": "Security and privacy", "evidence": "npm ci output", "verification": "npm audit triage recorded", "last_update": "2026-12-17"},
-    {"id": "F-07", "title": "P0 regulatory rules unverified", "category": "Missing information", "severity": "high", "status": "In progress", "workstream": "Regulatory intelligence", "evidence": "regulatory/rules/p0-catalog.json", "verification": "Official source citation per rule", "last_update": "2026-12-17"}
+    {
+      "id": "F-01",
+      "title": "Silent fabrication in provider factory",
+      "category": "Technical debt (safety)",
+      "severity": "high",
+      "status": "Done",
+      "workstream": "AI intelligence",
+      "evidence": "failures.test.ts; unconfigured.ts",
+      "verification": "npm test passes",
+      "last_update": "2026-12-17"
+    },
+    {
+      "id": "F-02",
+      "title": "Gemini API key in URL query string",
+      "category": "Necessary security boundary",
+      "severity": "high",
+      "status": "Done",
+      "workstream": "Security and privacy",
+      "evidence": "apps/ai-service/src/providers/gemini.ts",
+      "verification": "Key sent via x-goog-api-key header",
+      "last_update": "2026-12-17"
+    },
+    {
+      "id": "F-03",
+      "title": "Provider keys exposed by reference repo api/config.js",
+      "category": "External dependency",
+      "severity": "critical",
+      "status": "Stuck",
+      "workstream": "Security and privacy",
+      "evidence": "Satyalabel api/config.js (not modified)",
+      "verification": "Owner must rotate keys and remove endpoint",
+      "last_update": "2026-12-17"
+    },
+    {
+      "id": "F-04",
+      "title": "Demo fallback for default unconfigured provider",
+      "category": "Human decision required",
+      "severity": "medium",
+      "status": "Done",
+      "workstream": "AI intelligence",
+      "evidence": "unconfigured.ts createAiProvider",
+      "verification": "Demo/unconfigured separated; banners added (needs end-to-end check)",
+      "last_update": "2026-12-17"
+    },
+    {
+      "id": "F-05",
+      "title": "28 lint errors",
+      "category": "Technical debt",
+      "severity": "medium",
+      "status": "Done",
+      "workstream": "QA",
+      "evidence": "npm run lint output",
+      "verification": "npm run lint exit 0",
+      "last_update": "2026-12-17"
+    },
+    {
+      "id": "F-06",
+      "title": "28 npm audit findings (7 critical, 5 high)",
+      "category": "Technical debt (security)",
+      "severity": "high",
+      "status": "In progress",
+      "workstream": "Security and privacy",
+      "evidence": "npm ci output",
+      "verification": "drizzle-orm and @fastify/jwt upgraded; 7 production findings remain, dispositioned in AUDIT.md",
+      "last_update": "2026-12-17"
+    },
+    {
+      "id": "F-07",
+      "title": "P0 regulatory rules unverified",
+      "category": "Missing information",
+      "severity": "high",
+      "status": "In progress",
+      "workstream": "Regulatory intelligence",
+      "evidence": "regulatory/rules/p0-catalog.json",
+      "verification": "Official source citation per rule",
+      "last_update": "2026-12-17"
+    },
+    {
+      "id": "F-08",
+      "title": "Upload trusted client MIME type without checking bytes",
+      "category": "Security boundary",
+      "severity": "high",
+      "status": "Done",
+      "workstream": "Security and privacy",
+      "evidence": "apps/api/src/storage/object-storage.ts sniffImageMime",
+      "verification": "5 regression tests",
+      "last_update": "2026-12-17"
+    },
+    {
+      "id": "F-09",
+      "title": "Dimension limit, file-count limit, general rate limiting, JWT secret minimum",
+      "category": "Technical debt (security)",
+      "severity": "medium",
+      "status": "In progress",
+      "workstream": "Security and privacy",
+      "evidence": "AUDIT.md F-09",
+      "verification": "Pending T-06a/b/c, T-17",
+      "last_update": "2026-12-17"
+    },
+    {
+      "id": "F-10",
+      "title": "Draft PR creation blocked",
+      "category": "Resource or environment limitation",
+      "severity": "medium",
+      "status": "Stuck",
+      "workstream": "DevOps",
+      "evidence": "GitHub 403 on create_pull_request; gh fallback denied",
+      "verification": "Owner action required",
+      "last_update": "2026-12-17"
+    }
   ],
-  "counts": {"total": 7, "done": 2, "in_progress": 3, "stuck": 2},
-  "production_gates_passed": 0
+  "counts": {
+    "total": 10,
+    "done": 5,
+    "in_progress": 3,
+    "stuck": 2
+  },
+  "production_gates_passed": 0,
+  "tests": {
+    "total": 72,
+    "by_package": {
+      "ai-service": 18,
+      "api": 29,
+      "web": 3,
+      "db": 3,
+      "shared": 19
+    }
+  }
 }

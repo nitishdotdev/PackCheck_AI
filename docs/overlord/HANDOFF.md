@@ -1,84 +1,84 @@
 # HANDOFF — read this first
 
-A new agent should read `CLAUDE.md`, then this file, then run the commands in "Reproduce".
+A new agent should read `CLAUDE.md`, then this file, then run the commands under "Reproduce".
 
 ## Objective
-Consolidate and ship PackCheck AI (SIH 2026 PS26034): an AI-assisted packaged-commodity inspection platform. AI extracts evidence; a deterministic rule engine evaluates compliance. Findings are "potential non-compliance", never legal verdicts.
+Consolidate and ship PackCheck AI (SIH 2026 PS26034): AI-assisted packaged-commodity inspection. AI extracts evidence; a deterministic rule engine evaluates compliance. Findings are "potential non-compliance", never legal verdicts.
 
 ## Owner requirements (summary)
 - Canonical repo: `nitishdotdev/PackCheck_AI` only.
-- `dakshgoyal1812/Satyalabel` is reference-only. Do not modify, commit to or deploy it. Do not use its exposed API keys. Reuse its code only with licence/permission.
+- `dakshgoyal1812/Satyalabel` is reference-only. Do not modify, commit or deploy it. Do not use its exposed keys.
 - GitHub is the source of truth. Commit and push every checkpoint.
-- Git author identity: Nitish Kumar Singh <nitishkumarsingh.cs@gmail.com>, set in repo-local config. No AI co-author trailers.
+- Git author: Nitish Kumar Singh <nitishkumarsingh.cs@gmail.com>, repo-local config. No AI co-author trailers.
 - Never claim production readiness without evidence.
 
-## Reference repositories
-- Satyalabel (reference only): static HTML/JS site, no package manifest, no LICENSE. Its `api/config.js` exposes provider keys to any browser. Owner must rotate and remove that endpoint. Not our job to fix there.
+## Current branch and commits
+- Branch: `overlord/checkpoint-1-baseline-security` (pushed).
+- Latest pushed commit: `c6f73e6` (lint resolved).
+- Uncommitted at time of writing: dependency upgrades, upload signature check, demo-mode separation, banners, docs. Commit and push these first.
+- `main` is at `2b79142`. No PR is open (see Blockers).
 
 ## Current architecture
-npm-workspace monorepo: `apps/web` (React/Vite), `apps/api` (Fastify-style Node API), `apps/ai-service` (OCR/extraction, pluggable providers), `packages/shared` (Zod contracts, domain, env), `packages/db` (Drizzle + SQL migrations), `packages/rule-engine` (deterministic operators), `regulatory/` (source registry and P0 catalog, all `unverified`).
+npm-workspace monorepo: `apps/web` (React/Vite SPA), `apps/api` (Fastify API, Drizzle on Postgres), `apps/ai-service` (pluggable OCR/AI providers), `packages/shared` (Zod contracts, domain, env), `packages/db` (Drizzle schema + SQL migrations), `packages/rule-engine` (deterministic operators), `regulatory/` (P0 catalog, all `unverified`).
 
-## Current development branch
-`overlord/checkpoint-1-baseline-security` (see git log). `main` is at `2b79142`.
+## Operating modes (D-004)
+Set `AI_PROVIDER`:
+- `gemini`: production. Requires `GEMINI_API_KEY`. Missing key is an error.
+- `demo`: explicit simulated data, labelled DEMO DATA in the UI.
+- `unconfigured` (default): no OCR invented; NOT CONFIGURED banner; manual review.
 
-## Completed (validated in this session)
-- Baseline `npm ci` succeeds (325 packages, 28 audit findings reported by npm, not triaged yet).
-- `npm run typecheck`: PASS.
-- `npm run build`: PASS.
-- `npm test`: FAIL at baseline (1 test), PASS after checkpoint 1 (all 64 tests across 5 packages).
-- Security fix: Gemini API key moved from URL query string to `x-goog-api-key` header (`apps/ai-service/src/providers/gemini.ts`).
-- Silent fabrication fix: unknown provider names now throw; explicit `gemini` without a key now throws `MISSING_CREDENTIALS` instead of returning demo specimen data (`apps/ai-service/src/providers/unconfigured.ts`).
+## Completed and verified
+- Baseline recorded. Lint 0 errors. Typecheck passes. 72 tests pass. Build passes.
+- Gemini key in header, not URL.
+- Unknown provider throws; key-less gemini throws.
+- Default mode no longer produces demo output.
+- Upload bytes must match declared image type (JPEG/PNG/WebP signatures).
+- `drizzle-orm` → 0.45.4 and `@fastify/jwt` → 10.2.9 (both were advisory-affected).
 
-## Work in progress
-- Lint: FAIL (28 errors). 21 in `apps/web`, 7 across `apps/api` and others, mostly `@typescript-eslint/no-explicit-any` and one unused variable. Not yet fixed.
+## Pending, priority order
+1. Commit and push the uncommitted work above.
+2. T-05c: classify the 4 remaining moderate production findings.
+3. T-06a/b/c: image dimension limit, file-count limit, general rate limiting for upload and extraction.
+4. T-07: prompt-injection review.
+5. T-08: verify the 15 P0 rules against official sources; add effective-date filtering.
+6. T-15: run the stack end to end and confirm the DEMO and NOT CONFIGURED banners render.
+7. T-13 zod 4, T-14 vitest 5 migrations (dedicated checkpoints).
+8. T-10 accessibility, T-11 performance, T-12 hackathon demo.
 
-## Pending tasks (priority order)
-1. P0 Fix lint errors so `npm run lint` passes, without weakening the rule.
-2. P0 Triage the 28 npm audit findings (`npm audit`), upgrading only where safe.
-3. P0 Audit upload validation (size, MIME, magic bytes) and rate limiting in `apps/api` and `apps/ai-service`.
-4. P0 Prompt-injection review: confirm extracted package text is treated as untrusted data and cannot change instructions.
-5. P1 Verify the 15 P0 regulatory rules against official Legal Metrology / FSSAI sources. Keep them `unverified` until a qualified reviewer approves.
-6. P1 Replace the default `unconfigured` demo fallback with an explicit, labelled demo mode (owner decision, see DECISIONS.md D-004).
-7. P2 Accessibility and UX pass on `apps/web`.
-8. P3 Performance measurement (lab only; no field claims).
-9. P5 Hackathon demo mode, clearly labelled, never presented as live analysis.
+## Known bugs and gaps
+- `listActiveVersions` no longer filters by effective date. Regulatory correctness gap until T-08.
+- Banners depend on `provider` being present in the persisted run; not yet verified in a running app.
+- No general API rate limiter; only login is limited.
+- Decompression-bomb risk: image dimensions are not checked.
+- `JWT_SECRET` minimum is 16 characters.
 
-## Known bugs / risks
-- Demo specimen fallback still applies when `AI_PROVIDER` is `unconfigured` and no key is set (D-004).
-- Gemini OCR provider is labelled `gemini-1.5-flash` as its model version; this should be confirmed against the current API before any accuracy claim.
+## Blockers
+- **Draft PR not created.** GitHub's integration returned `403 Resource not accessible by integration` for PR creation, and the `gh` CLI fallback was denied by the auto-mode classifier. Needs owner action: either grant the integration PR write permission, or open the PR manually from:
+  `https://github.com/nitishdotdev/PackCheck_AI/pull/new/overlord/checkpoint-1-baseline-security`
+- **Satyalabel credential exposure**: owner Daksh Goyal must rotate keys and remove `api/config.js`. Not actionable here.
+- **Regulatory rules**: cannot be activated by agents; need qualified review.
+- **Remaining npm advisories**: accepted with reachability arguments for `shell-quote` and `react-router`; `zod` needs a major migration.
 
-## Unresolved blockers
-- Satyalabel's exposed credentials require action by its owner (Daksh Goyal). Not actionable here.
-- Regulatory verification needs qualified review before any rule becomes ACTIVE.
-
-## Test results
-See `docs/overlord/VALIDATION.md`.
-
-## Reproduce the environment
+## Reproduce
 ```bash
 git clone https://github.com/nitishdotdev/packcheck_ai
 cd packcheck_ai
+git checkout overlord/checkpoint-1-baseline-security
 git config --local user.name "Nitish Kumar Singh"
 git config --local user.email "nitishkumarsingh.cs@gmail.com"
-cp .env.example .env   # fill keys locally; never commit .env
+cp .env.example .env     # never commit .env
 npm ci
-npm run lint        # currently FAILS (see Pending #1)
-npm run typecheck
-npm test
-npm run build
+npm run lint && npm run typecheck && npm test && npm run build
 ```
-Node: `>=20` required (`.nvmrc`). Verified here with Node 22.23.5, npm 10.9.9.
+Node `>=20` (`.nvmrc`). Verified on Node 22.23.5, npm 10.9.9.
 
-## Required environment variable names (no values)
-`GEMINI_API_KEY`, `GEMINI_API_KEY_SECONDARY` (or `GEMINI_API_KEY_2`), `AI_PROVIDER`, `AI_OCR_PROVIDER`, `USER_LLM_API_KEY`, `USER_LLM_BASE_URL`, `TESSERACT_LANG`, `AI_REQUEST_TIMEOUT_MS`, `AI_MIN_OCR_CONFIDENCE`, `AI_MIN_FIELD_CONFIDENCE`, `AI_MIN_QUALITY_SCORE`, plus database and JWT settings in `.env.example`.
+## Environment variable names (values never recorded here)
+`AI_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_API_KEY_SECONDARY` (or `GEMINI_API_KEY_2`), `AI_OCR_PROVIDER`, `USER_LLM_API_KEY`, `USER_LLM_BASE_URL`, `TESSERACT_LANG`, `AI_REQUEST_TIMEOUT_MS`, `AI_MIN_OCR_CONFIDENCE`, `AI_MIN_FIELD_CONFIDENCE`, `AI_MIN_QUALITY_SCORE`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `WEB_ORIGIN`, database settings. See `.env.example`.
 
 ## Deployment
-Not yet verified. No production URL is claimed.
-
-## Architectural decisions
-See `docs/overlord/DECISIONS.md`.
+Not verified. No production URL is claimed.
 
 ## Next recommended action
-Fix the lint errors (Pending #1), then run `npm audit` triage (Pending #2).
+Commit and push the uncommitted work, then run T-15 (end-to-end stack check) before adding more features.
 
-Last update: 2026-12-17 (session timestamp in local IST).
+Last update: 2026-12-17 (local session, IST).
