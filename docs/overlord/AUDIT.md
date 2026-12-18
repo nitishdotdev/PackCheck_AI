@@ -108,3 +108,9 @@ All 15 P0 rules remain `unverified`. Verification not started in this checkpoint
 ### F-09 Upload and resource limits — MOSTLY FIXED (4f0ef60)
 - Dimension limit (6000 px per side, 25 MP), unreadable headers rejected, one file per request, bounded fields, per-user rate limits on upload and extraction.
 - Still open: JWT_SECRET minimum length (T-17); rate limit state is in memory and resets on restart, so it is per instance only.
+
+## Advisory triage (2026-12-18, branch overlord/advisory-triage-nonbreaking)
+- The earlier note of "four remaining moderate production findings" was out of date. The production audit showed 7 findings: 1 critical, 1 high, 5 moderate.
+- Non-breaking lockfile fixes applied: fastify, react-router(-dom), semver, fast-uri, shell-quote.
+- Still open in production: zod (high), needs the 4.x migration (T-13).
+- Development only: 2 critical and 5 moderate in the full tree, handled by the Vitest migration (T-14).

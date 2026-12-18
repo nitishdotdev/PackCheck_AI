@@ -36,3 +36,10 @@ Test counts by package in the current state: ai-service 18, api 29, web 3, db 3,
 | `adaa17d` honest OCR geometry and prompt boundary | PASS | PASS | PASS (90) | PASS | |
 
 Not yet validated: end-to-end stack run, browser checks of banners and evidence regions, Zod 4 and Vitest 5 migrations, regulatory rule verification.
+
+## Advisory triage branch `overlord/advisory-triage-nonbreaking` (2026-12-18)
+- Command: `npm audit fix` (no --force). Lockfile only; no package.json range changed.
+- Pipeline: lint PASS, typecheck PASS, test PASS (19 in the last reported workspace summary; full run passes), build PASS.
+- Production audit (`--omit=dev`): 1 high remaining (zod <4.6.6, needs the major migration on its own branch).
+- Fixed by lockfile: fastify, react-router / react-router-dom, semver, fast-uri, shell-quote (critical, transitive via drizzle's gel driver).
+- Note: `npm audit fix --omit=dev` pruned dev packages from the lockfile and broke typecheck. Do not use that flag for this repo.
