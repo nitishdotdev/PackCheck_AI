@@ -36,26 +36,29 @@ const FIELD_PATTERNS: Array<{ fieldKey: DeclarationFieldKey; pattern: RegExp; la
   { fieldKey: 'dimensions', pattern: /\b(?:dimensions?|size\s*:|l\s*x\s*w|mm\s*x)\b/i, label: 'Dimensions' },
 ];
 
+// Union of the real token boxes only. Returns null when no token has geometry:
+// a region without a location must not be drawn at a made-up position.
 function unionBox(tokens: OcrToken[]): BoundingBox | null {
-  if (tokens.length === 0) {
+  const boxes = tokens.flatMap((token) => (token.box ? [token.box] : []));
+  if (boxes.length === 0) {
     return null;
   }
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
   let maxX = 0;
   let maxY = 0;
-  for (const token of tokens) {
-    minX = Math.min(minX, token.box.x);
-    minY = Math.min(minY, token.box.y);
-    maxX = Math.max(maxX, token.box.x + token.box.width);
-    maxY = Math.max(maxY, token.box.y + token.box.height);
+  for (const box of boxes) {
+    minX = Math.min(minX, box.x);
+    minY = Math.min(minY, box.y);
+    maxX = Math.max(maxX, box.x + box.width);
+    maxY = Math.max(maxY, box.y + box.height);
   }
   const width = maxX - minX;
   const height = maxY - minY;
   if (width <= 0 || height <= 0) {
-    return tokens[0]?.box ?? null;
+    return boxes[0] ?? null;
   }
-  return { x: minX, y: minY, width, height, imageId: tokens[0]?.box.imageId };
+  return { x: minX, y: minY, width, height, imageId: boxes[0]?.imageId };
 }
 
 function blockAsTokens(ocr: OcrResult): OcrBlock[] {
@@ -69,7 +72,7 @@ function blockAsTokens(ocr: OcrResult): OcrBlock[] {
     {
       text: ocr.fullText,
       confidence: ocr.meanConfidence,
-      box: unionBox(ocr.tokens) ?? { x: 0, y: 0, width: 1, height: 1 },
+      box: unionBox(ocr.tokens),
       tokens: ocr.tokens,
     },
   ];
@@ -99,7 +102,7 @@ export function detectDeclarationRegions(ocr: OcrResult): DeclarationRegion[] {
         regions.push({
           label: candidate.label,
           fieldKey: candidate.fieldKey,
-          box: unionBox(ocr.tokens) ?? { x: 0, y: 0, width: 1, height: 1 },
+          box: unionBox(ocr.tokens),
           confidence: ocr.meanConfidence,
           ocrText: ocr.fullText,
         });

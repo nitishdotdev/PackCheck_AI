@@ -75,14 +75,15 @@ export type ImageQualityResult = z.infer<typeof imageQualityResultSchema>;
 export const ocrTokenSchema = z.object({
   text: z.string(),
   confidence: z.number().min(0).max(1),
-  box: boundingBoxSchema,
+  // Null when the provider reports no geometry. Never substitute a placeholder box.
+  box: boundingBoxSchema.nullable(),
 });
 export type OcrToken = z.infer<typeof ocrTokenSchema>;
 
 export const ocrBlockSchema = z.object({
   text: z.string(),
   confidence: z.number().min(0).max(1),
-  box: boundingBoxSchema,
+  box: boundingBoxSchema.nullable(),
   tokens: z.array(ocrTokenSchema).default([]),
 });
 export type OcrBlock = z.infer<typeof ocrBlockSchema>;
@@ -100,7 +101,7 @@ export type OcrResult = z.infer<typeof ocrResultSchema>;
 export const declarationRegionSchema = z.object({
   label: z.string(),
   fieldKey: z.string().nullable().default(null),
-  box: boundingBoxSchema,
+  box: boundingBoxSchema.nullable(),
   confidence: z.number().min(0).max(1),
   ocrText: z.string(),
 });

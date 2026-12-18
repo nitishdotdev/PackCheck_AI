@@ -63,12 +63,17 @@ const LINE_PATTERNS: Array<{ fieldKey: DeclarationFieldKey; pattern: RegExp }> =
   },
 ];
 
-function lineTokens(all: OcrToken[], lineYTolerance = 12): OcrToken[][] {
-  if (all.length === 0) {
-    return [];
-  }
+type BoxedToken = OcrToken & { box: BoundingBox };
+
+function isBoxed(token: OcrToken): token is BoxedToken {
+  return token.box !== null;
+}
+
+// Group tokens into visual lines by vertical position. Only valid when every
+// token has real geometry; linesFor() enforces that.
+function groupByGeometry(all: BoxedToken[], lineYTolerance = 12): OcrToken[][] {
   const sorted = [...all].sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x);
-  const lines: OcrToken[][] = [];
+  const lines: BoxedToken[][] = [];
   for (const token of sorted) {
     const last = lines[lines.length - 1];
     const lastY = last?.[0]?.box.y ?? 0;
@@ -81,26 +86,39 @@ function lineTokens(all: OcrToken[], lineYTolerance = 12): OcrToken[][] {
   return lines;
 }
 
+// Line structure comes from real coordinates when every token has them, otherwise
+// from the provider's own block structure. Positions are never invented.
+function linesFor(ocr: OcrResult): OcrToken[][] {
+  if (ocr.tokens.length === 0) {
+    return [];
+  }
+  if (ocr.tokens.every(isBoxed)) {
+    return groupByGeometry(ocr.tokens);
+  }
+  return ocr.blocks.map((block) => block.tokens).filter((line) => line.length > 0);
+}
+
 function boxFor(tokens: OcrToken[]): BoundingBox | null {
-  if (tokens.length === 0) {
+  const boxes = tokens.flatMap((token) => (token.box ? [token.box] : []));
+  if (boxes.length === 0) {
     return null;
   }
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
   let maxX = 0;
   let maxY = 0;
-  for (const token of tokens) {
-    minX = Math.min(minX, token.box.x);
-    minY = Math.min(minY, token.box.y);
-    maxX = Math.max(maxX, token.box.x + token.box.width);
-    maxY = Math.max(maxY, token.box.y + token.box.height);
+  for (const box of boxes) {
+    minX = Math.min(minX, box.x);
+    minY = Math.min(minY, box.y);
+    maxX = Math.max(maxX, box.x + box.width);
+    maxY = Math.max(maxY, box.y + box.height);
   }
   return {
     x: minX,
     y: minY,
     width: Math.max(1, maxX - minX),
     height: Math.max(1, maxY - minY),
-    imageId: tokens[0]?.box.imageId,
+    imageId: boxes[0]?.imageId,
   };
 }
 
@@ -151,7 +169,7 @@ export function extractDeclarationFields(input: {
   const imageId = input.imageId ?? null;
   const panel = input.panel ?? null;
   const fields: ExtractedField[] = [];
-  const lines = lineTokens(input.ocr.tokens);
+  const lines = linesFor(input.ocr);
   const tokenLines = lines.map((tokens) => ({
     text: tokens.map((token) => token.text).join(' '),
     tokens,
