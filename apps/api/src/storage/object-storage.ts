@@ -3,6 +3,10 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { ALLOWED_IMAGE_MIME_TYPES } from '@packcheck/shared';
 import { badRequest, notFound } from '../errors.js';
+import { readImageDimensions } from '../security/image-dimensions.js';
+
+// Limits are checked from the header before any pixel decoding happens.
+export const IMAGE_LIMITS = { maxSide: 6000, maxPixels: 25_000_000 } as const;
 
 const MIME_EXTENSION: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -89,6 +93,22 @@ export class LocalObjectStorage implements ObjectStorage {
       throw badRequest('Image content does not match its declared type', {
         declared: input.mimeType,
         detected,
+      });
+    }
+    const dimensions = readImageDimensions(input.bytes);
+    if (dimensions === null) {
+      throw badRequest('Image header could not be read; the file may be corrupt');
+    }
+    if (
+      dimensions.width > IMAGE_LIMITS.maxSide ||
+      dimensions.height > IMAGE_LIMITS.maxSide ||
+      dimensions.width * dimensions.height > IMAGE_LIMITS.maxPixels
+    ) {
+      throw badRequest('Image dimensions exceed the allowed limit', {
+        width: dimensions.width,
+        height: dimensions.height,
+        maxSide: IMAGE_LIMITS.maxSide,
+        maxPixels: IMAGE_LIMITS.maxPixels,
       });
     }
     const originalFilename = sanitizeFilename(input.originalFilename);

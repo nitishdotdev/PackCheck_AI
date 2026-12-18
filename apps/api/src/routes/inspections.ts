@@ -16,6 +16,7 @@ import type { ReportService } from '../services/report-service.js';
 import type { FindingService } from '../services/finding-service.js';
 import type { AuditService } from '../services/audit-service.js';
 import { serviceUnavailable } from '../errors.js';
+import type { RequestRateLimiter } from '../security/request-rate-limit.js';
 
 const idParams = z.object({ id: z.string().uuid() });
 const findingParams = z.object({ findingId: z.string().uuid() });
@@ -35,8 +36,20 @@ export function registerInspectionRoutes(
     extractionService?: ExtractionService;
     reports: ReportService;
     audit: AuditService;
+    limits?: { uploads: RequestRateLimiter; extractions: RequestRateLimiter };
   },
 ): void {
+  // Upload and extraction spend storage or paid provider quota, so each
+  // authenticated user gets a bounded budget per window.
+  const uploadGuard = deps.limits
+    ? async (request: { authUser: { id: string } }) => deps.limits?.uploads.consume(request.authUser.id)
+    : undefined;
+  const extractionGuard = deps.limits
+    ? async (request: { authUser: { id: string } }) => deps.limits?.extractions.consume(request.authUser.id)
+    : undefined;
+  const uploadOptions = uploadGuard ? { preHandler: uploadGuard } : {};
+  const extractionOptions = extractionGuard ? { preHandler: extractionGuard } : {};
+
   app.post('/api/inspections', async (request, reply) => {
     const body = createInspectionBodySchema.parse(request.body);
     const inspection = await deps.inspections.create(request.authUser, body);
@@ -69,7 +82,7 @@ export function registerInspectionRoutes(
     return deps.inspections.reopen(request.authUser, params.id);
   });
 
-  app.post('/api/inspections/:id/images', async (request, reply) => {
+  app.post('/api/inspections/:id/images', uploadOptions, async (request, reply) => {
     const params = idParams.parse(request.params);
     if (request.isMultipart()) {
       const data = await request.file();
@@ -89,7 +102,7 @@ export function registerInspectionRoutes(
     return reply.code(201).send(image);
   });
 
-  app.post('/api/inspections/:id/upload', async (request, reply) => {
+  app.post('/api/inspections/:id/upload', uploadOptions, async (request, reply) => {
     const params = idParams.parse(request.params);
     if (request.isMultipart()) {
       const data = await request.file();
@@ -124,7 +137,7 @@ export function registerInspectionRoutes(
     return deps.extractions.listByInspection(params.id);
   });
 
-  app.post('/api/inspections/:id/extract', async (request) => {
+  app.post('/api/inspections/:id/extract', extractionOptions, async (request) => {
     const params = idParams.parse(request.params);
     if (!deps.extractionService) {
       throw serviceUnavailable('Extraction service is not configured');
@@ -148,7 +161,7 @@ export function registerInspectionRoutes(
     return reply.code(201).send(report);
   });
 
-  app.post('/api/images', async (request, reply) => {
+  app.post('/api/images', uploadOptions, async (request, reply) => {
     const body = registerImageBodySchema
       .extend({ inspectionId: z.string().uuid() })
       .parse(request.body);
