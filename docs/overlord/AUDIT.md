@@ -91,3 +91,20 @@ All 15 P0 rules remain `unverified`. Verification not started in this checkpoint
 - Human decision: none outstanding after D-004 approval.
 - External dependency: Satyalabel key rotation (F-03); PR creation blocked (see BLOCKERS).
 - Security boundary: API keys server-side only; never in URLs or client bundles.
+
+## Second session update (2026-12-18)
+
+### F-10 Fabricated OCR geometry and confidence in Gemini provider — FIXED (adaa17d)
+- Before: per-word grid boxes and constant 0.92 confidence on every token and block. A fixed 1x1 box at the origin was used as a region fallback.
+- Now: text-only results carry null boxes and confidence 0 (not reported), which route to review. Region boxes are null when no geometry exists. Field extraction uses real coordinates only when every token has them.
+- Tests: builder and region tests, 90 tests passing in total.
+- Note: this makes every Gemini result need verification. This is intended (D-012). A real confidence signal is future work.
+
+### F-11 Prompt injection — PARTIAL (D-013)
+- Only two outbound model calls exist: Gemini and HTTP OCR. Both send the image, not extracted text. Package classification is deterministic.
+- The transcription prompt now treats label text as data. Injected label text is preserved as evidence with no confidence of its own.
+- Open: adversarial label fixtures; review of whether crafted declarations could pass field patterns.
+
+### F-09 Upload and resource limits — MOSTLY FIXED (4f0ef60)
+- Dimension limit (6000 px per side, 25 MP), unreadable headers rejected, one file per request, bounded fields, per-user rate limits on upload and extraction.
+- Still open: JWT_SECRET minimum length (T-17); rate limit state is in memory and resets on restart, so it is per instance only.

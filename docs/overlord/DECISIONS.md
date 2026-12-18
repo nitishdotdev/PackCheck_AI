@@ -37,3 +37,12 @@ Rule records are parsed with the shared engine schema before evaluation. Unknown
 
 ## D-011 Zod 4 and Vitest 5 migrations — APPROVED (owner, 2026-12-18)
 Each migration goes on its own branch with its own PR. Approval is conditional on compatibility testing (full lint, typecheck, test, build) and independent verification before merge. Not yet started.
+
+## D-012 No invented OCR geometry or confidence — ACCEPTED AND IMPLEMENTED (2026-12-18)
+Providers that return text without coordinates (Gemini) emit null boxes and confidence 0, meaning "not reported". Zero is below every review threshold, so these results route to human verification. Evidence regions without real geometry are not drawn. Rationale: a fixed grid or constant 0.92 made unmeasured values look measured and passed every gate. Future work may add a real confidence signal; it must not be substituted with a constant.
+
+## D-013 Label text is data, never instructions — ACCEPTED AND IMPLEMENTED (2026-12-18)
+The transcription prompt tells the model to treat label text as data and not to output judgements. Extracted text is not sent to any second model: package classification is deterministic. Residual risk (a crafted label could still mislead transcription) is handled by human review, not by trust in the model.
+
+## D-014 Upload limits — ACCEPTED AND IMPLEMENTED (2026-12-18)
+Images are rejected when header dimensions exceed 6000 px per side or 25 MP, or when the header is unreadable. Multipart allows one file and bounded fields. Upload routes allow 30 requests per user per 10 minutes; extraction allows 10 per user per 10 minutes. Limits are keyed by the verified user id.

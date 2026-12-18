@@ -14,7 +14,7 @@ Consolidate and ship PackCheck AI (SIH 2026 PS26034): AI-assisted packaged-commo
 
 ## Current branch and commits
 - Branch: `overlord/checkpoint-1-baseline-security` (pushed).
-- All work is committed and pushed. Code head is `0cca777`; this record commit is `a1c3732`. Always check `git rev-parse HEAD` and `git ls-remote origin refs/heads/overlord/checkpoint-1-baseline-security`.
+- All work is committed and pushed. Code head is `adaa17d` (upload limits `4f0ef60` before it). The record commit is the one that adds D-012 to D-014. Always check `git rev-parse HEAD` and `git ls-remote origin refs/heads/overlord/checkpoint-1-baseline-security`.
 - `main` is at `2b79142`. No PR is open (see Blockers).
 
 ## Current architecture
@@ -35,10 +35,10 @@ Set `AI_PROVIDER`:
 - `drizzle-orm` → 0.45.4 and `@fastify/jwt` → 10.2.9 (both were advisory-affected).
 
 ## Pending, priority order
-1. (done) Commit and push.
+1. (done) T-06a/b/c: dimension limit, file-count limit, rate limiting (4f0ef60).
 2. T-05c: classify the 4 remaining moderate production findings.
-3. T-06a/b/c: image dimension limit, file-count limit, general rate limiting for upload and extraction.
-4. T-07: prompt-injection review.
+3. (done) Honest OCR geometry and confidence (adaa17d, D-012).
+4. T-07: prompt-injection review. D-013 applied; adversarial fixtures open.
 5. T-08: verify the 15 P0 rules against official sources; add effective-date filtering.
 6. T-15: run the stack end to end and confirm the DEMO and NOT CONFIGURED banners render.
 7. T-13 zod 4, T-14 vitest 5 migrations (dedicated checkpoints).
@@ -47,9 +47,8 @@ Set `AI_PROVIDER`:
 ## Known bugs and gaps
 - `listActiveVersions` no longer filters by effective date. Regulatory correctness gap until T-08.
 - Banners depend on `provider` being present in the persisted run; not yet verified in a running app.
-- No general API rate limiter; only login is limited.
-- Decompression-bomb risk: image dimensions are not checked.
-- `JWT_SECRET` minimum is 16 characters.
+- Rate limiter state is in memory: per process, resets on restart. Not shared across instances.
+- `JWT_SECRET` minimum is 16 characters (T-17 to raise).
 
 ## Blockers
 - **Draft PR not created.** GitHub's integration returned `403 Resource not accessible by integration` for PR creation, and the `gh` CLI fallback was denied by the auto-mode classifier. Needs owner action: either grant the integration PR write permission, or open the PR manually from:
@@ -78,6 +77,6 @@ Node `>=20` (`.nvmrc`). Verified on Node 22.23.5, npm 10.9.9.
 Not verified. No production URL is claimed.
 
 ## Next recommended action
-Commit and push the uncommitted work, then run T-15 (end-to-end stack check) before adding more features.
+Commit and push the records update, then run T-15 (end-to-end stack check) before adding more features. The draft PR (T-16) is still blocked by the integration's 403.
 
-Last update: 2026-12-17 (local session, IST).
+Last update: 2026-12-18.

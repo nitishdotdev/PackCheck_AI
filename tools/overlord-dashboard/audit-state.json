@@ -2,7 +2,7 @@
   "project": "PackCheck AI",
   "canonical_repo": "nitishdotdev/PackCheck_AI",
   "baseline_commit": "2b7914240a7afdf3c87203a641c4936ec61c3428",
-  "last_verified_utc": "2026-12-17T17:35:04.150Z",
+  "last_verified_utc": "2026-12-18T03:28:21.001Z",
   "stage": "VERIFIED",
   "findings": [
     {
@@ -101,8 +101,8 @@
       "status": "In progress",
       "workstream": "Security and privacy",
       "evidence": "AUDIT.md F-09",
-      "verification": "Pending T-06a/b/c, T-17",
-      "last_update": "2026-12-17"
+      "verification": "Dimension/file/rate limits done (4f0ef60); JWT secret length open (T-17)",
+      "last_update": "2026-12-18"
     },
     {
       "id": "F-10",
@@ -114,23 +114,35 @@
       "evidence": "GitHub 403 on create_pull_request; gh fallback denied",
       "verification": "Owner action required",
       "last_update": "2026-12-17"
+    },
+    {
+      "id": "F-10",
+      "title": "Fabricated OCR geometry and constant confidence",
+      "category": "Technical debt (honesty)",
+      "severity": "high",
+      "status": "Done",
+      "workstream": "AI intelligence",
+      "evidence": "ocr-result-builder.ts; gemini.ts; declaration-regions.ts",
+      "verification": "Builder and region tests (adaa17d)",
+      "last_update": "2026-12-18"
     }
   ],
   "counts": {
-    "total": 10,
-    "done": 5,
+    "total": 11,
+    "done": 6,
     "in_progress": 3,
     "stuck": 2
   },
   "production_gates_passed": 0,
   "tests": {
-    "total": 72,
+    "total": 90,
     "by_package": {
-      "ai-service": 18,
-      "api": 29,
+      "ai-service": 22,
+      "api": 33,
       "web": 3,
       "db": 3,
       "shared": 19
     }
-  }
+  },
+  "head_commit": "adaa17d"
 }
