@@ -1,0 +1,331 @@
+{
+  "schemaVersion": "1.0",
+  "verificationDate": "2026-12-18",
+  "jurisdiction": {
+    "country": "India",
+    "legalBasis": [
+      "Legal Metrology Act, 2009 (rule-making power: section 52(1); amendment notifications cite section 52(2) clauses)",
+      "Legal Metrology (Packaged Commodities) Rules, 2011 (principal rules)"
+    ],
+    "confirmedFrom": [
+      "README.md (Regulatory sources: India Code, Department of Consumer Affairs, Gazette)",
+      "regulatory/README.md",
+      "regulatory/sources/registry.json",
+      "docs/REGULATORY_RULE_MATRIX.md"
+    ]
+  },
+  "catalogStatusPolicy": "All 15 entries remain status 'unverified' in regulatory/rules/p0-catalog.json. No status was changed. No rule was activated. Repository RULE_STATUSES are draft, proposed, verified, scheduled, active, superseded, withdrawn; the catalog's 'unverified' value is outside that list and was left as is.",
+  "method": {
+    "searches": "WebSearch for the Packaged Commodities Rules 2011, its amendments and the eGazette notifications.",
+    "fetching": "WebFetch only. Direct curl to thc.nic.in and consumeraffairs.nic.in was refused by the sandbox egress proxy (HTTP 403), so no PDF was downloaded or read verbatim. Text was obtained as model-generated summaries of each document, so quotations and numbers are second-hand and must be checked against the gazette PDFs by a human reviewer.",
+    "limitations": [
+      "No rule was read verbatim from an official PDF. Confidence is therefore capped at partially-verified.",
+      "The base 2011 text was read only through a law-firm consolidation (as amended up to 13 Feb 2026) and a government-hosted compilation of amendments. Neither is the official consolidated gazette.",
+      "Table I of Rule 7 (letter/numeral heights) was located but its numeric values were not transcribed. No numeric threshold is recorded."
+    ]
+  },
+  "sources": [
+    {
+      "id": "S-KHAITAN-CONSOLIDATED",
+      "title": "Legal Metrology (Packaged Commodities) Rules 2011 — consolidated copy 'as amended upto February 13, 2026'",
+      "url": "https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf",
+      "publisher": "Khaitan & Co (law firm)",
+      "isOfficial": false,
+      "retrievedAt": "2026-12-18 (session); WebFetch stored-copy time 2026-12-17 04:39 UTC",
+      "usedFor": "Rule numbers and sub-rule titles for R01–R15; exemption text."
+    },
+    {
+      "id": "S-THC-COMPILATION",
+      "title": "Legal Metrology (Packaged Commodities) Rules, 2011 — compilation of amendment notifications",
+      "url": "https://www.thc.nic.in/Central%20Governmental%20Rules/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%2C2011.pdf",
+      "publisher": "thc.nic.in (government-hosted)",
+      "isOfficial": "partial: government host, but a compilation of amendments rather than the official consolidated text",
+      "retrievedAt": "2026-12-18 (session); WebFetch reported no retrieval time",
+      "usedFor": "Cross-check of Rule 2 definitions, Rule 6(1)(d), 6(2), 6(10A), 6(11), 7(2)/(3), 26(g); source of G.S.R. 722(E), 456(E), 778(E), 128(E) references."
+    },
+    {
+      "id": "S-EGAZETTE-463E",
+      "title": "G.S.R. 463(E), 28 June 2023 — Legal Metrology (Packaged Commodities) (Amendment) Rules, 2023",
+      "url": "https://egazette.gov.in/WriteReadData/2023/246862.pdf",
+      "publisher": "Gazette of India (Ministry of Consumer Affairs, Food and Public Distribution)",
+      "isOfficial": true,
+      "retrievedAt": "2026-12-18 (session)",
+      "usedFor": "Commencement-date history of the 2022 amendment rules (unit sale price)."
+    },
+    {
+      "id": "S-EGAZETTE-714E",
+      "title": "G.S.R. 714(E), 30 September 2023 — Legal Metrology (Packaged Commodities) (Amendment) Rules, 2023",
+      "url": "https://egazette.gov.in/WriteReadData/2023/249118.pdf",
+      "publisher": "Gazette of India (Ministry of Consumer Affairs, Food and Public Distribution)",
+      "isOfficial": true,
+      "retrievedAt": "2026-12-18 (session)",
+      "usedFor": "Last commencement-date change read for the 2022 amendment rules (to 1 January 2024)."
+    },
+    {
+      "id": "S-GSR226-2022",
+      "title": "G.S.R. 226(E), 28 March 2022 — Legal Metrology (Packaged Commodities) Amendment Rules, 2022",
+      "url": "https://clm.goa.gov.in/uploads/GSR226.pdf",
+      "publisher": "Government of Goa, Department of Legal Metrology (copy of central gazette)",
+      "isOfficial": "partial: state-government copy of a central gazette notification",
+      "retrievedAt": "2026-12-18 (session)",
+      "usedFor": "Substitution of Rule 6(11) (unit sale price); original commencement 1 Oct 2022."
+    },
+    {
+      "id": "S-GSR312E-2026",
+      "title": "G.S.R. 312(E), 27 April 2026 — Second Amendment Rules, 2026 (Rule 6(10A), e-commerce country-of-origin filter)",
+      "url": "https://worldtradescanner.com/DCA%20Notification%20GSR%20312(E)%20dated%2027%20April,%202026.htm",
+      "publisher": "Third-party copy (worldtradescanner.com)",
+      "isOfficial": false,
+      "retrievedAt": "2026-12-18 (session)",
+      "usedFor": "Commencement 1 July 2027 for Rule 6(10A). Confirmed in a second secondary source (below). The official gazette PDF was not retrieved."
+    },
+    {
+      "id": "S-TEAMLEASE-2026",
+      "title": "Legal Metrology (Packaged Commodities) Second Amendment Rules, 2026 — summary",
+      "url": "https://teamleaseregtech.com/updates/article/55254/legal-metrology-packaged-commodities-second-amendment-rules-2026/",
+      "publisher": "TeamLease RegTech (secondary)",
+      "isOfficial": false,
+      "retrievedAt": "2026-12-18 (session); WebFetch stored-copy time 2026-12-17 11:26 UTC",
+      "usedFor": "Corroborates G.S.R. 312(E), 27 April 2026, and commencement 1 July 2027."
+    },
+    {
+      "id": "S-DRISHTI-2025",
+      "title": "Legal Metrology (Packaged Commodities) Amendment Rules, 2025 — summary (30 Oct 2025)",
+      "url": "https://www.drishtiias.com/daily-updates/daily-news-analysis/legal-metrology-packaged-commodities-amendment-rules-2025/print_manually",
+      "publisher": "Drishti IAS (secondary)",
+      "isOfficial": false,
+      "retrievedAt": "2026-12-18 (session); WebFetch stored-copy time 2026-12-16 16:01 UTC",
+      "usedFor": "Medical-device provisos (font size and principal display panel). No commencement date stated."
+    },
+    {
+      "id": "S-DCA-ALL-AMENDMENTS",
+      "title": "Legal Metrology (Packaged Commodities) Rules 2011 with all amendments — DCA page",
+      "url": "https://consumeraffairs.nic.in/latestnews/legal-metrology-packaged-commodities-rules-2011-all-amendments",
+      "publisher": "Department of Consumer Affairs (official)",
+      "isOfficial": true,
+      "retrievedAt": "2026-12-18 (session)",
+      "usedFor": "Listed only. The page yielded no amendment list or PDF links, so it did not verify any rule."
+    },
+    {
+      "id": "S-EGAZETTE-GENERAL-2026",
+      "title": "Legal Metrology (General) Third Amendment Rules, 2026 (G.S.R. 175(E)) and Fourth Amendment Rules, 2026 (G.S.R. 568(E))",
+      "url": "https://egazette.gov.in/WriteReadData/2026/270891.pdf",
+      "publisher": "Gazette of India",
+      "isOfficial": true,
+      "retrievedAt": "2026-12-18 (session)",
+      "usedFor": "Checked and excluded: these amend the Legal Metrology (General) Rules, 2011, not the Packaged Commodities Rules. Second URL: https://egazette.gov.in/WriteReadData/2026/274089.pdf"
+    }
+  ],
+  "rules": [
+    {
+      "ruleCode": "R01",
+      "title": "Manufacturer/Packer/Importer",
+      "confidence": "partially-verified",
+      "sourceUrls": ["https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf", "https://www.thc.nic.in/Central%20Governmental%20Rules/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%2C2011.pdf"],
+      "retrievalDate": "2026-12-18",
+      "clauseReference": "Rule 6(1)(a) (declaration on every package); Rule 10(1) (name and address of manufacturer etc.); Rule 10(2) (corporate name)",
+      "provenanceNotes": "Rule numbers from the consolidated copy (S-KHAITAN-CONSOLIDATED). The electronic-product QR-code proviso to 6(1)(a) is also described in S-THC-COMPILATION (G.S.R. 456(E), 23 Jun 2023). Neither the gazette text nor a verbatim rule was read.",
+      "effectiveDate": "not stated in the sources read for the base rule. The QR proviso's date is not confirmed.",
+      "applicability": "Applies to packages under the Rules. Food packages follow the Food Safety and Standards Act (Explanation III to Rule 6(1)(a)).",
+      "exemptions": "Packages of 10 cc or less need only an identifying mark (Rule 10(1) proviso). Rule 26(a) exempts packages of 10 g/ml or less, except tobacco and pan masala.",
+      "conflicts": []
+    },
+    {
+      "ruleCode": "R02",
+      "title": "Common/Generic Commodity Name",
+      "confidence": "partially-verified",
+      "sourceUrls": ["https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf", "https://www.thc.nic.in/Central%20Governmental%20Rules/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%2C2011.pdf"],
+      "retrievalDate": "2026-12-18",
+      "clauseReference": "Rule 6(1)(b)",
+      "provenanceNotes": "Rule number from S-KHAITAN-CONSOLIDATED. The QR-code proviso for electronic products is described in S-THC-COMPILATION (G.S.R. 456(E)).",
+      "effectiveDate": "not stated in the sources read",
+      "applicability": "Applies to packages under the Rules. For multi-product packages, each product's name and quantity must also appear (Rule 6(1)(b)).",
+      "exemptions": "Electronic products may point to a QR code (proviso, per S-KHAITAN-CONSOLIDATED and S-THC-COMPILATION). Packages of 10 g/ml or less are exempt under Rule 26(a).",
+      "conflicts": []
+    },
+    {
+      "ruleCode": "R03",
+      "title": "Net Quantity/Number",
+      "confidence": "partially-verified",
+      "sourceUrls": ["https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf"],
+      "retrievalDate": "2026-12-18",
+      "clauseReference": "Rule 6(1)(c); related Rule 11 (quantity variations, including the 'when packed' rule in 11(4)), Rule 12 (expression of quantity), Rule 13 (units)",
+      "provenanceNotes": "Single secondary source for the clause numbers. The pan masala carve-out from the Rule 26(a) exemption is also described in S-THC-COMPILATION with a stated effective date of 1 Feb 2026.",
+      "effectiveDate": "not stated for Rule 6(1)(c). For the Rule 26(a) pan masala carve-out, S-THC-COMPILATION states 1 Feb 2026 (not checked against the gazette).",
+      "applicability": "Package-dependent. Rule 6(1)(c) applies to packages under the Rules.",
+      "exemptions": "Commodities in the Third Schedule may use 'when packed' (Rule 11(4)). Packages of 10 g/ml or less are exempt under Rule 26(a), except tobacco and pan masala.",
+      "conflicts": []
+    },
+    {
+      "ruleCode": "R04",
+      "title": "Manufacture/Pre-pack/Import Date",
+      "confidence": "partially-verified",
+      "sourceUrls": ["https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf", "https://www.thc.nic.in/Central%20Governmental%20Rules/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%2C2011.pdf"],
+      "retrievalDate": "2026-12-18",
+      "clauseReference": "Rule 6(1)(d) (month and year of manufacture or pre-packing); Rule 6(1)(g) provisos",
+      "provenanceNotes": "CONFLICT. S-KHAITAN-CONSOLIDATED says the surviving text of 6(1)(d) names manufacture and pre-packing but not import. S-THC-COMPILATION says 6(1)(d) covers manufacture or import. The matrix row (docs/REGULATORY_RULE_MATRIX.md) includes import. Not resolved; a human must check the gazette text.",
+      "effectiveDate": "The spare-parts proviso to 6(1)(d) is stated as effective 1 Apr 2024 in S-THC-COMPILATION (G.S.R. 722(E)). Not checked against the gazette.",
+      "applicability": "Package-dependent. Import-date applicability is unresolved (see conflict).",
+      "exemptions": "Food, seeds and cosmetics follow their own laws (S-KHAITAN-CONSOLIDATED). Rule 6(1)(g) proviso (A) exempts bidi, incense sticks and certain domestic LPG cylinders. Spare parts and accessories sold for warranty servicing are exempt under a 6(1)(d) proviso (S-THC-COMPILATION).",
+      "conflicts": ["Import date: S-KHAITAN-CONSOLIDATED (not named) vs S-THC-COMPILATION (named), with the matrix requiring it."]
+    },
+    {
+      "ruleCode": "R05",
+      "title": "Country of Origin where applicable",
+      "confidence": "partially-verified",
+      "sourceUrls": ["https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf", "https://worldtradescanner.com/DCA%20Notification%20GSR%20312(E)%20dated%2027%20April,%202026.htm", "https://teamleaseregtech.com/updates/article/55254/legal-metrology-packaged-commodities-second-amendment-rules-2026/"],
+      "retrievalDate": "2026-12-18",
+      "clauseReference": "Rule 6(1)(aa) (country of origin for imported products); Rule 6(10A) (e-commerce filter, substituted by G.S.R. 312(E)); Rule 26(f)(i) (loose garments and hosiery)",
+      "provenanceNotes": "Rule 6(1)(aa) and 26(f)(i) from S-KHAITAN-CONSOLIDATED. G.S.R. 312(E), 27 Apr 2026, substitutes 6(10A), replacing the version inserted by G.S.R. 128(E), 13 Feb 2026. Both secondary copies agree. The official gazette PDF was not retrieved. Third-party commentary notes that 'country of origin' is not defined in the Rules; this is not an official source.",
+      "effectiveDate": "1 July 2027 for the substituted Rule 6(10A) (stated in S-GSR312E-2026 and S-TEAMLEASE-2026, secondary).",
+      "applicability": "Imported products (Rule 6(1)(aa)). E-commerce listings of imported products (Rule 6(10A)).",
+      "exemptions": "Loose garments and hosiery under Rule 26(f) (conditions apply). Rule 26 is the exemptions rule.",
+      "conflicts": ["S-THC-COMPILATION attributes a country-of-origin requirement to Rule 26(g)(i) for e-commerce loose commodities. S-KHAITAN-CONSOLIDATED (to Feb 2026) has no clause 26(g)."]
+    },
+    {
+      "ruleCode": "R06",
+      "title": "MRP/Retail Sale Price",
+      "confidence": "partially-verified",
+      "sourceUrls": ["https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf"],
+      "retrievalDate": "2026-12-18",
+      "clauseReference": "Rule 6(1)(e) (retail sale price); Rule 2(m) (definition); Rule 18(2) (no sale above retail sale price)",
+      "provenanceNotes": "Single secondary consolidated copy. The e-commerce MRP wording is attributed to Rule 26(g)(iii) in S-THC-COMPILATION, which conflicts with the consolidated copy.",
+      "effectiveDate": "not stated in the sources read",
+      "applicability": "Package-dependent. Applies to packages under the Rules.",
+      "exemptions": "Alcoholic beverages follow state excise laws. Essential commodities follow their notified price. Bidi and domestic LPG under the Administered Price Mechanism are exempt under Rule 6(1)(g) proviso (C). Rule 26(f)(iv) applies to loose garments and hosiery.",
+      "conflicts": ["E-commerce MRP for loose commodities: S-THC-COMPILATION Rule 26(g)(iii) vs S-KHAITAN-CONSOLIDATED (no 26(g))."]
+    },
+    {
+      "ruleCode": "R07",
+      "title": "Unit Sale Price where applicable",
+      "confidence": "partially-verified",
+      "sourceUrls": ["https://consumeraffairs.nic.in/latestnews/legal-metrology-packaged-commodities-rules-2011-all-amendments", "https://clm.goa.gov.in/uploads/GSR226.pdf", "https://egazette.gov.in/WriteReadData/2023/246862.pdf", "https://egazette.gov.in/WriteReadData/2023/249118.pdf", "https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf"],
+      "retrievalDate": "2026-12-18",
+      "clauseReference": "Rule 6(11) (substituted by G.S.R. 226(E), 28 Mar 2022); proviso on combination, group and multi-piece packages (G.S.R. 722(E), 6 Oct 2023, per S-THC-COMPILATION)",
+      "provenanceNotes": "The substitution text is from S-GSR226-2022 (summary). Commencement history is from S-EGAZETTE-463E and S-EGAZETTE-714E (primary gazette, read through summaries). The 2023 proviso is from S-THC-COMPILATION only and is not in the consolidated copy's summary. G.S.R. 412(E) and 640(E) were not read directly; they are cited only as history inside the 463(E)/714(E) summaries.",
+      "effectiveDate": "Commencement changed several times. Original text: 1 Oct 2022 (G.S.R. 226(E)). Later changed to 1 Jul 2023 (G.S.R. 412(E)), 1 Sep 2023 (G.S.R. 463(E)), 1 Oct 2023 (G.S.R. 640(E)) and 1 Jan 2024 (G.S.R. 714(E)). Last change read: 1 Jan 2024. No later notification was checked.",
+      "applicability": "Applies to packages where a unit sale price is required; alcoholic beverages are governed by state excise laws.",
+      "exemptions": "Not required where the unit sale price equals the retail sale price (S-GSR226-2022, S-KHAITAN-CONSOLIDATED). Not required for combination, group or multi-piece packages (S-THC-COMPILATION proviso, 2023). Alcoholic beverages follow state excise laws.",
+      "conflicts": ["The 2023 combination/group/multi-piece proviso is in S-THC-COMPILATION but not confirmed in S-KHAITAN-CONSOLIDATED's summary."]
+    },
+    {
+      "ruleCode": "R08",
+      "title": "Quantity ↔ Unit-Sale-Price Consistency",
+      "confidence": "unverified",
+      "sourceUrls": ["https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf", "https://clm.goa.gov.in/uploads/GSR226.pdf"],
+      "retrievalDate": "2026-12-18",
+      "clauseReference": "Rule 6(11) (unit price per standard unit, rounded to two decimals) and Rule 6(1)(c) (net quantity), used as anchors only",
+      "provenanceNotes": "No clause was found that requires an arithmetic consistency check. The consistency logic is an internal engine check, not a legal requirement. The anchors come from R07 and R03.",
+      "effectiveDate": "not stated (see R07 for the unit-price commencement history)",
+      "applicability": "Only where a unit sale price is required (see R07).",
+      "exemptions": "As for R07.",
+      "conflicts": []
+    },
+    {
+      "ruleCode": "R09",
+      "title": "Best Before/Use By where applicable",
+      "confidence": "partially-verified",
+      "sourceUrls": ["https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf"],
+      "retrievalDate": "2026-12-18",
+      "clauseReference": "Rule 6(1)(da); Explanation 1 (definitions of 'best before' and 'use by')",
+      "provenanceNotes": "Single secondary consolidated copy. Sub-rule text not read verbatim.",
+      "effectiveDate": "not stated in the sources read",
+      "applicability": "Commodity-dependent. Does not apply where another law makes provision for it.",
+      "exemptions": "Does not apply where another law makes provision for the same declaration (S-KHAITAN-CONSOLIDATED).",
+      "conflicts": []
+    },
+    {
+      "ruleCode": "R10",
+      "title": "Consumer Care Details",
+      "confidence": "partially-verified",
+      "sourceUrls": ["https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf", "https://www.thc.nic.in/Central%20Governmental%20Rules/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%2C2011.pdf"],
+      "retrievalDate": "2026-12-18",
+      "clauseReference": "Rule 6(2) (consumer complaint contact: name, address, telephone, email); Rule 26(f)(ii) (loose garments/hosiery); Rule 26(g)(ii) (e-commerce loose commodities, per S-THC-COMPILATION only)",
+      "provenanceNotes": "CONFLICT. S-THC-COMPILATION describes 6(2) as requiring phone and email for electronic products. S-KHAITAN-CONSOLIDATED describes 6(2) as a general complaint-contact requirement, with a QR-code proviso for electronic products. The 26(g)(ii) reference exists only in S-THC-COMPILATION.",
+      "effectiveDate": "not stated in the sources read",
+      "applicability": "Applicable context (per matrix). Scope of 6(2) is disputed (see conflicts).",
+      "exemptions": "Electronic products may use a QR code for other details (S-KHAITAN-CONSOLIDATED).",
+      "conflicts": ["Scope of Rule 6(2): general vs electronic-products-only (S-KHAITAN-CONSOLIDATED vs S-THC-COMPILATION).", "Rule 26(g)(ii) exists only in S-THC-COMPILATION."]
+    },
+    {
+      "ruleCode": "R11",
+      "title": "Declaration Readability",
+      "confidence": "partially-verified",
+      "sourceUrls": ["https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf"],
+      "retrievalDate": "2026-12-18",
+      "clauseReference": "Rule 9 (legibility and contrast); sub-rule not identified; Rule 9(3) (outer wrappers)",
+      "provenanceNotes": "Only a one-line summary of the rule's subject was obtained. The sub-rule text was not read. The catalog item (blur, glare, OCR confidence) is an internal review gate, not a legal rule.",
+      "effectiveDate": "not stated in the sources read",
+      "applicability": "All packages, subject to Rule 9.",
+      "exemptions": "Outer wrappers must carry the declarations unless transparent (Rule 9(3)).",
+      "conflicts": []
+    },
+    {
+      "ruleCode": "R12",
+      "title": "Declaration Visibility/Placement",
+      "confidence": "partially-verified",
+      "sourceUrls": ["https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf", "https://www.thc.nic.in/Central%20Governmental%20Rules/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%2C2011.pdf", "https://www.drishtiias.com/daily-updates/daily-news-analysis/legal-metrology-packaged-commodities-amendment-rules-2025/print_manually"],
+      "retrievalDate": "2026-12-18",
+      "clauseReference": "Rule 8(1) ('Declaration where to appear'); Rule 2(h) (principal display panel definition, consistent with the medical-device proviso to Rule 2(h) in G.S.R. 778(E), 23 Oct 2025)",
+      "provenanceNotes": "Rule 8(1) and 2(h) from S-KHAITAN-CONSOLIDATED. Rule 2(h) proviso from S-THC-COMPILATION. Medical-device placement from S-DRISHTI-2025 (secondary).",
+      "effectiveDate": "G.S.R. 778(E) (23 Oct 2025): commencement not stated in any source read.",
+      "applicability": "Declaration-specific. Medical-device packages: principal-display-panel declarations are made under the Medical Devices Rules, 2017 (secondary sources).",
+      "exemptions": "Returnable soft-drink bottles may show the price on the crown cap or bottle (Rule 8(2)).",
+      "conflicts": []
+    },
+    {
+      "ruleCode": "R13",
+      "title": "Font-Size/Legibility where a verified measurable threshold exists",
+      "confidence": "partially-verified",
+      "sourceUrls": ["https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf", "https://www.thc.nic.in/Central%20Governmental%20Rules/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%2C2011.pdf"],
+      "retrievalDate": "2026-12-18",
+      "clauseReference": "Rule 7(2) with Table I (principal display panel: area, size, letters); Rule 7(3) (letter width not less than one third of height)",
+      "provenanceNotes": "Clause numbers consistent across both secondary sources. Table I numeric values were NOT transcribed, so no threshold is recorded. Medical-device size rules are governed by the Medical Devices Rules, 2017 (S-DRISHTI-2025; S-THC-COMPILATION).",
+      "effectiveDate": "not stated in the sources read",
+      "applicability": "Declarations on principal display panel. Only where a measurable threshold is verified (Table I values still outstanding).",
+      "exemptions": "Packages of 10 cc or less may use a card or tape for the panel (Rule 7(1)). Rule 7(5) exempts sub-rules 7(1) to 7(4) where another law governs the information, except net weight, retail price, expiry and consumer-care figures. Medical devices follow their own rules.",
+      "conflicts": []
+    },
+    {
+      "ruleCode": "R14",
+      "title": "Cross-Panel Conflict Detection",
+      "confidence": "unverified",
+      "sourceUrls": [],
+      "retrievalDate": "2026-12-18",
+      "clauseReference": null,
+      "provenanceNotes": "No official clause requiring cross-panel consistency was found in any source read. The catalog describes this as a detection check, so it is not a legal rule until a clause is found.",
+      "effectiveDate": "not stated (no clause found)",
+      "applicability": "Not established.",
+      "exemptions": "Not established.",
+      "conflicts": []
+    },
+    {
+      "ruleCode": "R15",
+      "title": "Package Context + Applicability + Exceptions",
+      "confidence": "unverified",
+      "sourceUrls": ["https://www.khaitanco.com/sites/default/files/2026-03/Legal%20Metrology%20%28Packaged%20Commodities%29%20Rules%202011.pdf"],
+      "retrievalDate": "2026-12-18",
+      "clauseReference": null,
+      "provenanceNotes": "R15 is an internal rule-selection gate, not a legal rule. The exemptions it would need are listed in the consolidated copy (Rules 6(1)(d), 6(1)(g), 7(1), 7(5), 8(2), 10(1), 11(4), 26(a)–(f)). Rule 26's clause structure is disputed (see R05, R06, R10).",
+      "effectiveDate": "not stated",
+      "applicability": "Not established as a legal rule.",
+      "exemptions": "Listed in provenanceNotes. Rule 26 clause structure is in conflict between sources.",
+      "conflicts": ["Rule 26 clause structure: S-KHAITAN-CONSOLIDATED (a)–(f), no (g) vs S-THC-COMPILATION (g) for e-commerce loose commodities."]
+    }
+  ],
+  "crossCuttingConflicts": [
+    "Rule 26 clause structure: S-KHAITAN-CONSOLIDATED (clauses (a)–(f), no (g), (f) covers garments) vs S-THC-COMPILATION (clause (f) covers size, clause (g) covers e-commerce loose commodities). Affects R05, R06, R10, R15. Requires the official gazette.",
+    "Import date in Rule 6(1)(d) (affects R04).",
+    "Rule 6(2) consumer-care scope (affects R10)."
+  ],
+  "nonRuleSourcesExcluded": [
+    "eGazette 2026/270891 and 2026/274089 amend the Legal Metrology (General) Rules, not the Packaged Commodities Rules."
+  ],
+  "nextSteps": [
+    "A human regulatory reviewer should retrieve the official consolidated Packaged Commodities Rules text (gazette PDFs or the DCA page) and check each rule number, title and sub-rule against this record.",
+    "Resolve the Rule 26 clause conflict and the Rule 6(1)(d) import-date conflict from the gazette text.",
+    "Transcribe Rule 7 Table I values from the gazette before any numeric threshold is used for R13.",
+    "Check the commencement history of G.S.R. 722(E) (2023), 128(E) (2026) and 778(E) (2025), none of which was read directly.",
+    "Only after human verification may any catalog status move from 'unverified'. No status change was made here."
+  ]
+}

@@ -1,6 +1,7 @@
 import type { BoundingBox } from '@packcheck/shared';
 import type { ActiveRuleVersionRecord } from './types.js';
 import { randomUUID } from 'node:crypto';
+import { isWithinEffectiveWindow } from './effective-window.js';
 import {
   P0_RULE_CODES,
   P0_RULE_TITLES,
@@ -456,15 +457,25 @@ export class MemoryRegulatorySourceRepository implements RegulatorySourceReposit
 }
 
 export class MemoryRuleVersionRepository implements RuleVersionRepository {
-  private readonly rows: RuleVersionRecord[] = [];
+  private readonly rows: RuleVersionRecord[];
+
+  constructor(seedRows: RuleVersionRecord[] = []) {
+    this.rows = [...seedRows];
+  }
 
   async listByRule(ruleId: string): Promise<RuleVersionRecord[]> {
     return this.rows.filter((row) => row.ruleId === ruleId);
   }
 
-  async listActiveVersions(): Promise<ActiveRuleVersionRecord[]> {
+  async listActiveVersions(referenceDate?: string): Promise<ActiveRuleVersionRecord[]> {
     return this.rows
       .filter((row) => row.status === 'active')
+      .filter((row) =>
+        isWithinEffectiveWindow(
+          { effectiveFrom: row.effectiveFrom, effectiveTo: row.effectiveTo },
+          referenceDate,
+        ),
+      )
       .map((row) => ({
         id: row.id,
         ruleId: row.ruleId,

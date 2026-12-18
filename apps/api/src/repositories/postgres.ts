@@ -1,4 +1,5 @@
 import { and, count, desc, eq, gte, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import { isWithinEffectiveWindow } from './effective-window.js';
 import {
   authSessions,
   auditLogs,
@@ -836,7 +837,7 @@ export class PostgresRuleVersionRepository implements RuleVersionRepository {
     }));
   }
 
-  async listActiveVersions(): Promise<ActiveRuleVersionRecord[]> {
+  async listActiveVersions(referenceDate?: string): Promise<ActiveRuleVersionRecord[]> {
     const rows = await this.db
       .select({
         id: ruleVersions.id,
@@ -860,7 +861,14 @@ export class PostgresRuleVersionRepository implements RuleVersionRepository {
       .innerJoin(regulatoryRules, eq(ruleVersions.ruleId, regulatoryRules.id))
       .where(eq(ruleVersions.status, 'active'));
 
-    return rows.map((r) => ({
+    return rows
+      .filter((r) =>
+        isWithinEffectiveWindow(
+          { effectiveFrom: r.effectiveFrom ? asDate(r.effectiveFrom) : null, effectiveTo: r.effectiveTo ? asDate(r.effectiveTo) : null },
+          referenceDate,
+        ),
+      )
+      .map((r) => ({
       id: r.id,
       ruleId: r.ruleId,
       ruleCode: r.ruleCode,
