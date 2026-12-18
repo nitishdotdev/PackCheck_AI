@@ -34,3 +34,6 @@ Declared MIME type must match the file signature. Rationale: a client-supplied C
 
 ## D-010 Rule versions validated at the engine boundary — ACCEPTED AND IMPLEMENTED
 Rule records are parsed with the shared engine schema before evaluation. Unknown validation operators fail loudly instead of being cast.
+
+## D-011 Zod 4 and Vitest 5 migrations — APPROVED (owner, 2026-12-18)
+Each migration goes on its own branch with its own PR. Approval is conditional on compatibility testing (full lint, typecheck, test, build) and independent verification before merge. Not yet started.

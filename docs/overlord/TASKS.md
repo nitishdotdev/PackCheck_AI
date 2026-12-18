@@ -26,3 +26,8 @@ Status: Done = verified with evidence. In progress = being worked. Not started. 
 | T-15 | Confirm the banner renders for a real demo run | P1 | Not started | Needs running stack |
 | T-16 | Open draft PR for branch | P0 | Blocked | See BLOCKERS below |
 | T-17 | Raise minimum JWT_SECRET length and document production requirement | P1 | Not started | F-09 |
+
+## Status at handoff (2026-12-18)
+- T-13 (zod 4) and T-14 (vitest 5): approved in D-011; not started. Each on a dedicated branch.
+- T-06a/b/c, T-07, T-08, T-15, T-17: not started.
+- T-16 (draft PR): blocked on owner, see HANDOFF.md. PR body saved at docs/overlord/PR_DRAFT.md.

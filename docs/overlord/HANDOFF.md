@@ -14,8 +14,7 @@ Consolidate and ship PackCheck AI (SIH 2026 PS26034): AI-assisted packaged-commo
 
 ## Current branch and commits
 - Branch: `overlord/checkpoint-1-baseline-security` (pushed).
-- Latest pushed commit: `c6f73e6` (lint resolved).
-- Uncommitted at time of writing: dependency upgrades, upload signature check, demo-mode separation, banners, docs. Commit and push these first.
+- All work is committed and pushed. Remote head verified equal to local (`0cca777`).
 - `main` is at `2b79142`. No PR is open (see Blockers).
 
 ## Current architecture
@@ -36,7 +35,7 @@ Set `AI_PROVIDER`:
 - `drizzle-orm` → 0.45.4 and `@fastify/jwt` → 10.2.9 (both were advisory-affected).
 
 ## Pending, priority order
-1. Commit and push the uncommitted work above.
+1. (done) Commit and push.
 2. T-05c: classify the 4 remaining moderate production findings.
 3. T-06a/b/c: image dimension limit, file-count limit, general rate limiting for upload and extraction.
 4. T-07: prompt-injection review.
