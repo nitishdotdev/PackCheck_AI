@@ -3,11 +3,14 @@ import cors from '@fastify/cors';
 import { z } from 'zod';
 import {
   AiProviderError,
+  UNCONFIGURED_AI_PROVIDER,
+  emptyLayeredConfidence,
   ocrResultSchema,
   type AiExtractionService,
   type InspectionExtractionResult,
 } from '@packcheck/shared';
 import { EvidenceExtractionPipeline } from './extraction/pipeline.js';
+import { UnconfiguredAiProvider } from './providers/unconfigured.js';
 
 const pathBody = z.object({
   imagePath: z.string().min(1),
@@ -34,6 +37,44 @@ function statusFor(error: AiProviderError): number {
     default:
       return 500;
   }
+}
+
+/**
+ * Unconfigured mode produces no OCR. The result is an honest, empty inspection
+ * that the API persists as a failed-safely run, so the case goes to manual
+ * review and the UI shows the NOT CONFIGURED banner (D-004).
+ */
+async function unconfiguredInspectionResult(
+  provider: UnconfiguredAiProvider,
+  body: { images: z.infer<typeof pathBody>[]; metadata: Record<string, unknown> },
+): Promise<InspectionExtractionResult> {
+  const images = await Promise.all(
+    body.images.map(async (image) => {
+      const ocr = await provider.extractText(image);
+      return {
+        imageId: image.imageId ?? null,
+        quality: await provider.scoreImageQuality(image),
+        ocr,
+        regions: await provider.detectDeclarations({ ...image, ocr }),
+        fields: [],
+      };
+    }),
+  );
+  const packageClassification = await provider.classifyPackage({
+    imagePaths: body.images.map((image) => image.imagePath),
+    metadata: body.metadata,
+    ocrTexts: images.map((image) => image.ocr.fullText),
+  });
+  return {
+    images,
+    fields: [],
+    packageClassification,
+    confidence: emptyLayeredConfidence(),
+    failedSafely: true,
+    failureReason: 'UNCONFIGURED: AI provider is not configured; no OCR was performed. Manual review required.',
+    provider: UNCONFIGURED_AI_PROVIDER,
+    modelVersion: null,
+  };
 }
 
 export function buildAiApp(provider: AiExtractionService) {
@@ -140,6 +181,9 @@ export function buildAiApp(provider: AiExtractionService) {
       .parse(request.body);
     if (provider instanceof EvidenceExtractionPipeline) {
       return provider.extractInspection(body);
+    }
+    if (provider instanceof UnconfiguredAiProvider) {
+      return unconfiguredInspectionResult(provider, body);
     }
     throw new AiProviderError(
       'UNCONFIGURED',

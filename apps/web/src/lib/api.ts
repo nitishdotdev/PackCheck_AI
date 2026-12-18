@@ -151,7 +151,10 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
+  // Only declare a JSON body when there is one. Fastify rejects an empty body
+  // labelled application/json with 400, which broke body-less POSTs such as /extract.
+  const hasBody = options.body !== undefined && options.body !== null;
+  if (hasBody && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
