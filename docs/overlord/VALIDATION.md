@@ -43,3 +43,8 @@ Not yet validated: end-to-end stack run, browser checks of banners and evidence 
 - Production audit (`--omit=dev`): 1 high remaining (zod <4.6.6, needs the major migration on its own branch).
 - Fixed by lockfile: fastify, react-router / react-router-dom, semver, fast-uri, shell-quote (critical, transitive via drizzle's gel driver).
 - Note: `npm audit fix --omit=dev` pruned dev packages from the lockfile and broke typecheck. Do not use that flag for this repo.
+
+## Zod 4 branch `overlord/zod-4-migration` (2026-12-18)
+- lint PASS, typecheck PASS, test PASS (90), build PASS.
+- Production audit (`npm audit --omit=dev`): 0 vulnerabilities.
+- Remaining in the full tree: development tooling only (vite / vitest / tinypool, T-14).

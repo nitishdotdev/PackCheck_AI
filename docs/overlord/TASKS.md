@@ -21,7 +21,7 @@ Status: Done = verified with evidence. In progress = being worked. Not started. 
 | T-10 | Accessibility and UX audit of web app | P2 | Not started | |
 | T-11 | Lab performance measurement | P3 | Not started | |
 | T-12 | Hackathon demo mode review | P5 | Not started | |
-| T-13 | Migrate zod 3 to 4 | P1 | Not started | F-06; mitigate with body/collection bounds first |
+| T-13 | Migrate zod 3 to 4 | P1 | Done (branch) | F-06; mitigate with body/collection bounds first |
 | T-14 | Migrate vitest 5 (clears dev-tooling criticals) | P1 | Not started | F-06 dev tooling |
 | T-15 | Confirm the banner renders for a real demo run | P1 | Not started | Needs running stack |
 | T-16 | Open draft PR for branch | P0 | Blocked | See BLOCKERS below |

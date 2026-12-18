@@ -311,7 +311,7 @@ describe('API foundation', () => {
     const inspection = created.json() as { id: string };
     await inspections.update(inspection.id, { status: 'review_pending' });
     findings.findings.push({
-      id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+      id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
       inspectionId: inspection.id,
       ruleVersionId: 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
       outcome: 'POTENTIAL_NON_COMPLIANCE',
@@ -324,7 +324,7 @@ describe('API foundation', () => {
       evidence: [
         {
           id: 'bbbbbbbb-cccc-dddd-eeee-ffffffffffff',
-          findingId: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+          findingId: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
           imageId: '99999999-9999-9999-9999-999999999999',
           boundingBox: { x: 0.1, y: 0.2, width: 0.3, height: 0.1 },
           extractedFieldKey: 'net_quantity',
@@ -368,7 +368,7 @@ describe('API foundation', () => {
 
     const inspectorReview = await app.inject({
       method: 'POST',
-      url: '/api/findings/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/review',
+      url: '/api/findings/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee/review',
       headers: inspectorHeaders,
       payload: { decision: 'confirm' },
     });
@@ -377,7 +377,7 @@ describe('API foundation', () => {
     const reviewerSession = await login('reviewer@packcheck.local');
     const confirmed = await app.inject({
       method: 'POST',
-      url: '/api/findings/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/review',
+      url: '/api/findings/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee/review',
       headers: { authorization: `Bearer ${reviewerSession.token}` },
       payload: { decision: 'confirm', note: 'Evidence matches the extracted snippet.' },
     });

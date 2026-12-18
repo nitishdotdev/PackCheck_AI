@@ -33,7 +33,7 @@ export type RuleEngineFinding = z.infer<typeof ruleEngineFindingSchema>;
 export const ruleEngineInputSchema = z.object({
   inspectionId: z.string().uuid().optional(),
   referenceDate: z.string(),
-  packageContext: z.record(z.unknown()),
+  packageContext: z.record(z.string(), z.unknown()),
   extractedFields: z.array(
     z.object({
       fieldKey: z.string(),
@@ -53,9 +53,9 @@ export const ruleEngineInputSchema = z.object({
       versionNumber: z.number().int(),
       requirementText: z.string(),
       validationType: z.enum(VALIDATION_OPERATORS),
-      validationConfig: z.record(z.unknown()),
-      applicability: z.record(z.unknown()),
-      exceptions: z.record(z.unknown()),
+      validationConfig: z.record(z.string(), z.unknown()),
+      applicability: z.record(z.string(), z.unknown()),
+      exceptions: z.record(z.string(), z.unknown()),
       status: z.string(),
       effectiveFrom: z.string(),
       effectiveTo: z.string().nullable(),

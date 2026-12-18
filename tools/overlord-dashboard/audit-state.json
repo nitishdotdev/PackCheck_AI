@@ -68,8 +68,8 @@
       "status": "In progress",
       "workstream": "Security and privacy",
       "evidence": "npm ci output",
-      "verification": "drizzle-orm and @fastify/jwt upgraded; 7 production findings remain, dispositioned in AUDIT.md",
-      "last_update": "2026-12-17"
+      "verification": "zod 4 migration on overlord/zod-4-migration (D-015): prod audit 0; vitest pending (T-14)",
+      "last_update": "2026-12-18"
     },
     {
       "id": "F-07",
@@ -144,5 +144,5 @@
       "shared": 19
     }
   },
-  "head_commit": "adaa17d"
+  "head_commit": null
 }

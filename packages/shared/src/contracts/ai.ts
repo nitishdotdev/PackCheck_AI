@@ -135,7 +135,7 @@ export const packageContextFlagsSchema = z.object({
 export type PackageContextFlagsContract = z.infer<typeof packageContextFlagsSchema>;
 
 export const packageClassificationSchema = z.object({
-  suggestedContext: z.record(z.unknown()),
+  suggestedContext: z.record(z.string(), z.unknown()),
   flags: packageContextFlagsSchema,
   confidence: z.number().min(0).max(1),
   unknownApplicability: z.boolean(),

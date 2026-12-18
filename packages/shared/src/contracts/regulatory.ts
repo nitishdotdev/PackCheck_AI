@@ -16,7 +16,7 @@ export type CreateRegulatorySourceBody = z.infer<typeof createRegulatorySourceBo
 export const createRuleProposalBodySchema = z.object({
   sourceId: z.string().uuid(),
   ruleId: z.string().uuid().optional(),
-  proposedChange: z.record(z.unknown()),
+  proposedChange: z.record(z.string(), z.unknown()),
 });
 export type CreateRuleProposalBody = z.infer<typeof createRuleProposalBodySchema>;
 
@@ -26,11 +26,11 @@ export const createRuleVersionBodySchema = z.object({
   versionNumber: z.number().int().positive(),
   clauseReference: z.string().trim().max(150).optional(),
   requirementText: z.string().trim().min(1),
-  applicability: z.record(z.unknown()).default({}),
-  conditions: z.record(z.unknown()).default({}),
-  exceptions: z.record(z.unknown()).default({}),
+  applicability: z.record(z.string(), z.unknown()).default({}),
+  conditions: z.record(z.string(), z.unknown()).default({}),
+  exceptions: z.record(z.string(), z.unknown()).default({}),
   validationType: z.enum(VALIDATION_OPERATORS),
-  validationConfig: z.record(z.unknown()).default({}),
+  validationConfig: z.record(z.string(), z.unknown()).default({}),
   severity: z.string().trim().min(1).max(40).default('review'),
   effectiveFrom: isoDateSchema,
   effectiveTo: isoDateSchema.nullable().optional(),

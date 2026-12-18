@@ -46,3 +46,9 @@ The transcription prompt tells the model to treat label text as data and not to 
 
 ## D-014 Upload limits — ACCEPTED AND IMPLEMENTED (2026-12-18)
 Images are rejected when header dimensions exceed 6000 px per side or 25 MP, or when the header is unreadable. Multipart allows one file and bounded fields. Upload routes allow 30 requests per user per 10 minutes; extraction allows 10 per user per 10 minutes. Limits are keyed by the verified user id.
+
+## D-015 Zod 3 to 4 migration (2026-12-18, branch overlord/zod-4-migration)
+- zod ^3.24.2 to ^4.6.7 in shared, api and ai-service. Clears the production high advisory (<4.6.6).
+- Mechanical change: z.record(z.unknown()) to z.record(z.string(), z.unknown()). Same validation (Zod 3's one-argument form used string keys).
+- Behavior change: Zod 4 validates UUIDs against RFC 9562. One test fixture (aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee) was invalid and was replaced with a valid v4 UUID. The asserted behavior (403 for an inspector) is unchanged. Other non-RFC literals in tests never reach a UUID check and were left alone.
+- No schema was weakened.

@@ -83,7 +83,7 @@ export function buildAiApp(provider: AiExtractionService) {
     const body = z
       .object({
         imagePaths: z.array(z.string()),
-        metadata: z.record(z.unknown()).default({}),
+        metadata: z.record(z.string(), z.unknown()).default({}),
         ocrTexts: z.array(z.string()).optional(),
       })
       .parse(request.body);
@@ -135,7 +135,7 @@ export function buildAiApp(provider: AiExtractionService) {
     const body = z
       .object({
         images: z.array(pathBody),
-        metadata: z.record(z.unknown()).default({}),
+        metadata: z.record(z.string(), z.unknown()).default({}),
       })
       .parse(request.body);
     if (provider instanceof EvidenceExtractionPipeline) {
