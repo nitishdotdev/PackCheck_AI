@@ -37,32 +37,39 @@ export function LoginScreen() {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '80vh', alignItems: 'center', justifyContent: 'center' }}>
-      <div className="card" style={{ width: '100%', maxWidth: '440px' }}>
-        <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-          <div className="brand-icon" style={{ width: '48px', height: '48px', margin: '0 auto 1rem auto', fontSize: '1.5rem' }}>
-            ⚖️
+    <div className="login-main">
+      <section className="card login-card reveal" aria-labelledby="login-title">
+        <header className="login-head">
+          <div className="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" />
+              <path d="M8.5 12l2.5 2.5 4.5-5" />
+            </svg>
           </div>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#fff' }}>PackCheck AI</h2>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
-            Legal Metrology Packaged Commodities Inspection System
-          </p>
-          <div className="badge badge-needs-verification" style={{ marginTop: '0.5rem' }}>
-            SIH 2026 • PS26034
-          </div>
-        </div>
+          <h1 id="login-title" className="page-title">
+            PackCheck AI
+          </h1>
+          <p className="login-subtitle">Packaged commodities inspection for Legal Metrology officers.</p>
+          <span className="badge badge-review">SIH 2026 · PS26034</span>
+        </header>
 
         {error && (
-          <div style={{ backgroundColor: 'rgba(239, 68, 68, 0.2)', border: '1px solid rgba(239, 68, 68, 0.4)', color: '#fca5a5', padding: '0.75rem', borderRadius: '8px', marginBottom: '1rem', fontSize: '0.85rem' }}>
+          <div role="alert" className="error-box">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Officer Email</label>
+            <label className="form-label" htmlFor="login-email">
+              Officer email
+            </label>
             <input
+              id="login-email"
+              name="email"
               type="email"
+              autoComplete="username"
+              inputMode="email"
               className="form-input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -71,9 +78,14 @@ export function LoginScreen() {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Password</label>
+            <label className="form-label" htmlFor="login-password">
+              Password
+            </label>
             <input
+              id="login-password"
+              name="password"
               type="password"
+              autoComplete="current-password"
               className="form-input"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -81,45 +93,28 @@ export function LoginScreen() {
             />
           </div>
 
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{ width: '100%', marginTop: '0.5rem' }}
-            disabled={loading}
-          >
-            {loading ? 'Authenticating...' : 'Sign In to Portal'}
+          <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
+            {loading ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
 
-        <div style={{ marginTop: '1.5rem', borderTop: '1px solid var(--border-light)', paddingTop: '1rem' }}>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.5rem', textAlign: 'center' }}>
-            DEMO PRESET ACCOUNTS
+        <div style={{ marginTop: 'var(--space-5)', borderTop: '1px solid var(--color-line)', paddingTop: 'var(--space-4)' }}>
+          <p className="form-hint" style={{ textAlign: 'center', marginBottom: 'var(--space-2)' }}>
+            Demo preset accounts (fills the form; you still press Sign in)
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem' }}>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => handleQuickLogin('inspector')}
-            >
+          <div className="preset-grid">
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleQuickLogin('inspector')}>
               Inspector
             </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => handleQuickLogin('reviewer')}
-            >
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleQuickLogin('reviewer')}>
               Reviewer
             </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => handleQuickLogin('admin')}
-            >
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleQuickLogin('admin')}>
               Admin
             </button>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

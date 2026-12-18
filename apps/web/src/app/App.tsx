@@ -8,11 +8,59 @@ import { InspectionDetailScreen } from '../screens/InspectionDetailScreen';
 import { RegulatoryAdminScreen } from '../screens/RegulatoryAdminScreen';
 import { getStoredUser, apiLogout, type User } from '../lib/api';
 
+/* Inline, decorative icons. Each is aria-hidden; the text label carries the meaning. */
+function IconGrid() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </svg>
+  );
+}
+
+function IconCamera() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </svg>
+  );
+}
+
+function IconList() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M9 6h11M9 12h11M9 18h11" />
+      <path d="M4 6h.01M4 12h.01M4 18h.01" />
+    </svg>
+  );
+}
+
+function IconRules() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 5h16v14H4z" />
+      <path d="M8 9h8M8 13h8M8 17h5" />
+    </svg>
+  );
+}
+
+function BrandMark() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" />
+      <path d="M8.5 12l2.5 2.5 4.5-5" />
+    </svg>
+  );
+}
+
 const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: '📊' },
-  { to: '/inspections/new', label: 'New Inspection', icon: '🔍' },
-  { to: '/history', label: 'Inspection History', icon: '📁' },
-  { to: '/regulatory', label: 'Regulatory Rules', icon: '⚖️' },
+  { to: '/dashboard', label: 'Dashboard', icon: <IconGrid /> },
+  { to: '/inspections/new', label: 'New inspection', icon: <IconCamera /> },
+  { to: '/history', label: 'Inspections', icon: <IconList /> },
+  { to: '/regulatory', label: 'Rules', icon: <IconRules /> },
 ];
 
 export function App() {
@@ -34,24 +82,30 @@ export function App() {
 
   return (
     <div className="app-shell">
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+
       {!isLoginPage && (
-        <aside className="sidebar">
+        <header className="sidebar">
           <div className="sidebar-brand">
-            <div className="brand-icon">⚖️</div>
+            <div className="brand-icon">
+              <BrandMark />
+            </div>
             <div>
               <div className="brand-title">PackCheck AI</div>
-              <div className="brand-subtitle">Govt of India • Metrology</div>
+              <div className="brand-subtitle">Legal Metrology inspection</div>
             </div>
           </div>
 
-          <nav className="nav-links">
+          <nav className="nav-links" aria-label="Main">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
               >
-                <span>{item.icon}</span>
+                <span className="nav-icon">{item.icon}</span>
                 <span>{item.label}</span>
               </NavLink>
             ))}
@@ -62,19 +116,14 @@ export function App() {
               <span className="user-name">{user?.displayName || 'Officer'}</span>
               <span className="user-role">{user?.role || 'Inspector'}</span>
             </div>
-            <button
-              type="button"
-              className="btn-logout"
-              title="Sign Out"
-              onClick={handleLogout}
-            >
-              🚪
+            <button type="button" className="btn-logout" onClick={handleLogout}>
+              Sign out
             </button>
           </div>
-        </aside>
+        </header>
       )}
 
-      <main className="main-content" style={isLoginPage ? { padding: '1rem', width: '100%', maxWidth: '100%' } : {}}>
+      <main id="main" className="main-content" tabIndex={-1} style={isLoginPage ? { padding: 0, maxWidth: 'none' } : undefined}>
         <Routes>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/login" element={<LoginScreen />} />

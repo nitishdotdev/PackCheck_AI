@@ -15,6 +15,7 @@ import {
   type Finding,
 } from '../lib/api';
 import { errorMessage } from '../lib/api';
+import { OutcomeBadge, outcomeLabel, outcomeTone } from '../components/OutcomeBadge';
 
 export function InspectionDetailScreen() {
   const { id } = useParams<{ id: string }>();
@@ -103,19 +104,21 @@ export function InspectionDetailScreen() {
 
   if (loading) {
     return (
-      <div style={{ textAlign: 'center', padding: '4rem 0' }}>
-        <p style={{ color: 'var(--text-secondary)' }}>Loading Legal Metrology inspection results...</p>
+      <div className="empty-state" role="status">
+        <p>Loading inspection…</p>
       </div>
     );
   }
 
   if (error || !inspection) {
     return (
-      <div className="card" style={{ maxWidth: '600px', margin: '2rem auto', textAlign: 'center' }}>
-        <h3 style={{ color: '#f87171' }}>Error Loading Inspection</h3>
-        <p style={{ color: 'var(--text-secondary)', margin: '1rem 0' }}>{error || 'Inspection not found'}</p>
+      <div className="card" style={{ maxWidth: '560px', margin: 'var(--space-6) auto', textAlign: 'center' }}>
+        <h1 style={{ fontSize: 'var(--text-xl)' }}>Inspection could not be loaded</h1>
+        <p className="muted" style={{ color: 'var(--color-ink-2)', margin: 'var(--space-3) 0' }}>
+          {error || 'Inspection not found'}
+        </p>
         <Link to="/history" className="btn btn-secondary">
-          ← Back to History
+          Back to inspections
         </Link>
       </div>
     );
@@ -125,102 +128,98 @@ export function InspectionDetailScreen() {
   const passedFindings = findings.filter((f) => f.outcome === 'PASS');
   const issueFindings = findings.filter((f) => f.outcome === 'POTENTIAL_NON_COMPLIANCE');
   const reviewFindings = findings.filter((f) => f.outcome === 'NEEDS_VERIFICATION' || f.outcome === 'NOT_APPLICABLE');
+  const canReview = user?.role === 'reviewer' || user?.role === 'administrator';
 
   return (
     <div>
-      {/* Top Breadcrumb & Actions */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <Link to="/history" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontSize: '0.9rem' }}>
-            ← History
-          </Link>
-          <span style={{ color: 'var(--text-muted)' }}>/</span>
-          <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: '#fff' }}>
-            {inspection.id.slice(0, 13)}
-          </span>
-        </div>
+      {/* Breadcrumb and primary action */}
+      <nav aria-label="Breadcrumb" className="crumbs">
+        <Link to="/history">Inspections</Link>
+        <span className="muted" aria-hidden="true">
+          /
+        </span>
+        <span className="mono">{inspection.id.slice(0, 13)}</span>
+      </nav>
 
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={handleGenerateReport}
-            disabled={generatingReport}
-          >
-            {generatingReport ? 'Generating PDF...' : '📄 Download Statutory Notice / Report'}
-          </button>
-        </div>
-      </div>
-
-      {/* Hero Outcome Banner */}
-      <div
-        className="card"
-        style={{
-          borderLeft: `6px solid ${
-            inspection.overallOutcome === 'PASS'
-              ? 'var(--accent-green)'
-              : inspection.overallOutcome === 'POTENTIAL_NON_COMPLIANCE'
-              ? 'var(--accent-red)'
-              : 'var(--accent-saffron)'
-          }`,
-        }}
-      >
+      {/* Outcome summary */}
+      <section className="hero-card reveal" aria-labelledby="outcome-title">
         {extractions?.run?.provider === 'demo-specimen' && (
           <div role="status" className="mode-banner mode-banner-demo">
-            <strong>DEMO DATA.</strong> OCR text on this page is simulated for demonstration. It is not an analysis of this package.
+            <strong>Demo data.</strong> The text shown here is simulated for demonstration. It is not an analysis of this package.
           </div>
         )}
         {extractions?.run?.provider === 'unconfigured' && (
           <div role="status" className="mode-banner mode-banner-unconfigured">
-            <strong>AI OCR NOT CONFIGURED.</strong> No text was extracted and no analysis was performed. Manual review is required.
+            <strong>AI text reading is not configured.</strong> No text was extracted and no analysis was performed. Manual review is required.
           </div>
         )}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+
+        <div className={`outcome ${outcomeTone(inspection.overallOutcome)}`}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', alignItems: 'center' }}>
+            <h1 id="outcome-title" style={{ fontSize: 'var(--text-xl)' }}>
+              {inspection.locationNote || 'Packaged commodity specimen'}
+            </h1>
+          </div>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <h2 style={{ fontSize: '1.4rem', fontWeight: 700, color: '#fff' }}>
-                {inspection.locationNote || 'Packaged Commodity Specimen'}
-              </h2>
-              {inspection.overallOutcome === 'PASS' && (
-                <span className="badge badge-pass">PASS • COMPLIANT</span>
-              )}
-              {inspection.overallOutcome === 'POTENTIAL_NON_COMPLIANCE' && (
-                <span className="badge badge-potential">POTENTIAL NON-COMPLIANCE DETECTED</span>
-              )}
-              {inspection.overallOutcome === 'NEEDS_VERIFICATION' && (
-                <span className="badge badge-needs-verification">NEEDS VERIFICATION</span>
-              )}
-            </div>
-
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '0.5rem' }}>
-              Audit Date: <strong style={{ color: '#fff' }}>{inspection.referenceDate}</strong> • Reference ID:{' '}
-              <span style={{ fontFamily: 'var(--font-mono)' }}>{inspection.id}</span>
-            </p>
+            {inspection.overallOutcome ? (
+              <OutcomeBadge outcome={inspection.overallOutcome} />
+            ) : (
+              <span className="badge badge-na">Evaluation pending</span>
+            )}
           </div>
-
-          <div style={{ textAlign: 'right' }}>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              Compliance Status
-            </span>
-            <div style={{ fontSize: '1.25rem', fontWeight: 800, color: inspection.overallOutcome === 'PASS' ? 'var(--accent-green)' : 'var(--accent-red)' }}>
-              {findings.length > 0 ? `${passedFindings.length} / ${findings.length} Checks Passed` : 'Evaluation Pending'}
-            </div>
-          </div>
+          <p className="muted" style={{ color: 'var(--color-ink-2)', fontSize: 'var(--text-sm)' }}>
+            Reference date <strong style={{ color: 'var(--color-ink)' }}>{inspection.referenceDate}</strong>
+            <br />
+            ID <span className="mono">{inspection.id}</span>
+          </p>
+          <p style={{ fontWeight: 700 }}>
+            {findings.length > 0
+              ? `${passedFindings.length} of ${findings.length} rules show no issue found`
+              : 'No rule results yet'}
+          </p>
         </div>
-      </div>
+      </section>
 
-      {/* 2-Column Layout: Evidence Viewer & Findings List */}
-      <div className="grid-2" style={{ alignItems: 'flex-start' }}>
-        {/* Left Column: Specimen Image & Interactive Evidence Overlay */}
+      {/* Report */}
+      <section className="card reveal" aria-labelledby="report-title">
+        <div className="card-title">
+          <h2 id="report-title" style={{ fontSize: 'var(--text-lg)' }}>
+            Report
+          </h2>
+          <span className="card-kicker">Current findings</span>
+        </div>
+        <dl className="report-counts">
+          <div className="report-count is-issue">
+            <dt className="report-count-label">Potential non-compliance</dt>
+            <dd className="report-count-value">{issueFindings.length}</dd>
+          </div>
+          <div className="report-count is-review">
+            <dt className="report-count-label">Needs review or not applicable</dt>
+            <dd className="report-count-value">{reviewFindings.length}</dd>
+          </div>
+          <div className="report-count is-clear">
+            <dt className="report-count-label">No issue found</dt>
+            <dd className="report-count-value">{passedFindings.length}</dd>
+          </div>
+        </dl>
+        <p className="muted" style={{ color: 'var(--color-ink-2)', fontSize: 'var(--text-sm)', marginBottom: 'var(--space-3)' }}>
+          Outcome: {outcomeLabel(inspection.overallOutcome)}. Each finding is a potential non-compliance or a point for review, not a legal verdict.
+        </p>
+        <button type="button" className="btn btn-primary btn-block" onClick={handleGenerateReport} disabled={generatingReport}>
+          {generatingReport ? 'Preparing report…' : 'Download report'}
+        </button>
+      </section>
+
+      {/* Evidence and findings */}
+      <div className="detail-layout">
+        {/* Evidence */}
         <div>
-          <div className="card">
+          <section className="card" aria-labelledby="evidence-title">
             <div className="card-title">
-              <span>Specimen Evidence & Principal Display Panel</span>
-              {primaryImage && (
-                <span className="badge badge-pass" style={{ fontSize: '0.7rem' }}>
-                  ✓ Quality Checked
-                </span>
-              )}
+              <h2 id="evidence-title" style={{ fontSize: 'var(--text-lg)' }}>
+                Evidence
+              </h2>
+              {primaryImage && <span className="badge badge-pass">Image received</span>}
             </div>
 
             <div className="image-preview-container">
@@ -228,12 +227,12 @@ export function InspectionDetailScreen() {
                 <>
                   <img
                     src={apiGetImageOriginalUrl(primaryImage.id)}
-                    alt="Packaging Specimen"
+                    alt="Photo of the principal display panel"
                     className="preview-img"
                     onError={(e) => {
                       // Fallback placeholder image if local file isn't directly on disk
                       (e.target as HTMLImageElement).src =
-                        'https://placehold.co/600x400/0f172a/94a3b8?text=Packaging+Specimen+Principal+Display+Panel';
+                        'https://placehold.co/600x400/111111/f3f2ee?text=Image+unavailable';
                     }}
                   />
                   {selectedFinding?.evidence?.[0]?.boundingBox && (
@@ -246,79 +245,81 @@ export function InspectionDetailScreen() {
                         height: `${Math.max((selectedFinding.evidence[0].boundingBox.height / 500) * 100, 8)}%`,
                       }}
                     >
-                      <span className="bbox-tag">
-                        {selectedFinding.rule?.ruleCode || 'EVIDENCE'}
-                      </span>
+                      <span className="bbox-tag">{selectedFinding.rule?.ruleCode || 'Evidence'}</span>
                     </div>
                   )}
                 </>
               ) : (
-                <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-                  No image attached to this inspection.
+                <div style={{ padding: 'var(--space-6)', textAlign: 'center', color: '#e6e6e6' }}>
+                  No image is attached to this inspection.
                 </div>
               )}
             </div>
 
-            {/* Selected Finding Evidence Details */}
+            {/* Selected finding evidence details */}
             {selectedFinding && (
-              <div style={{ marginTop: '1rem', backgroundColor: 'var(--bg-input)', padding: '1rem', borderRadius: '8px', border: '1px solid var(--border-light)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--accent-saffron)', textTransform: 'uppercase' }}>
-                    Linked Evidence: {selectedFinding.rule?.ruleCode} • {selectedFinding.ruleVersion?.clauseReference || 'LMPC 2011'}
+              <div className="evidence-detail" aria-live="polite">
+                <div className="evidence-meta">
+                  <span className="evidence-kicker">
+                    {selectedFinding.rule?.ruleCode} · {selectedFinding.ruleVersion?.clauseReference || 'LMPC 2011'}
                   </span>
-                  <span className={`badge ${selectedFinding.outcome === 'PASS' ? 'badge-pass' : 'badge-potential'}`}>
-                    {selectedFinding.outcome}
-                  </span>
+                  <OutcomeBadge outcome={selectedFinding.outcome} />
                 </div>
 
-                <div style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}>
+                <dl className="kv">
                   <div>
-                    <span style={{ color: 'var(--text-secondary)' }}>Detected Value: </span>
-                    <strong style={{ color: '#fff' }}>{selectedFinding.detectedValue || 'None / Missing'}</strong>
+                    <dt>Detected value</dt>
+                    <dd>{selectedFinding.detectedValue || 'None or missing'}</dd>
                   </div>
-                  <div style={{ marginTop: '0.25rem' }}>
-                    <span style={{ color: 'var(--text-secondary)' }}>Statutory Requirement: </span>
-                    <span style={{ color: 'var(--text-primary)' }}>{selectedFinding.expectedRequirement}</span>
+                  <div>
+                    <dt>Requirement</dt>
+                    <dd style={{ fontWeight: 400 }}>{selectedFinding.expectedRequirement}</dd>
                   </div>
-                </div>
+                </dl>
 
                 {selectedFinding.evidence?.[0]?.ocrSnippet && (
-                  <div style={{ marginTop: '0.5rem', backgroundColor: 'rgba(0,0,0,0.4)', padding: '0.5rem', borderRadius: '4px', fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: '#93c5fd' }}>
-                    🔍 OCR Snippet: "{selectedFinding.evidence[0].ocrSnippet}"
+                  <div className="ocr-snippet">
+                    <span className="visually-hidden">Text read from the label: </span>
+                    “{selectedFinding.evidence[0].ocrSnippet}”
                   </div>
                 )}
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Extracted Structured Declarations Table */}
-          <div className="card">
+          {/* Extracted declarations */}
+          <section className="card" aria-labelledby="declarations-title">
             <div className="card-title">
-              <span>Extracted Statutory Declarations</span>
+              <h2 id="declarations-title" style={{ fontSize: 'var(--text-lg)' }}>
+                Extracted declarations
+              </h2>
             </div>
 
             {extractions?.fields && extractions.fields.length > 0 ? (
               <div className="table-container">
                 <table className="data-table">
+                  <caption className="visually-hidden">Declarations read from the label, with confidence and review state</caption>
                   <thead>
                     <tr>
-                      <th>Declaration</th>
-                      <th>Extracted Value</th>
-                      <th>Confidence</th>
-                      <th>Status</th>
+                      <th scope="col">Declaration</th>
+                      <th scope="col">Value</th>
+                      <th scope="col">Confidence</th>
+                      <th scope="col">State</th>
                     </tr>
                   </thead>
                   <tbody>
                     {extractions.fields.map((field, idx) => (
                       <tr key={idx}>
-                        <td style={{ fontWeight: 600 }}>{field.fieldKey.replace(/_/g, ' ')}</td>
-                        <td style={{ color: '#fff' }}>{field.normalizedValue || field.rawValue || '—'}</td>
-                        <td>{(field.confidence * 100).toFixed(0)}%</td>
-                        <td>
+                        <td className="cell-primary" data-label="Declaration" style={{ fontWeight: 600 }}>
+                          {field.fieldKey.replace(/_/g, ' ')}
+                        </td>
+                        <td data-label="Value">{field.normalizedValue || field.rawValue || '—'}</td>
+                        <td data-label="Confidence">{(field.confidence * 100).toFixed(0)}%</td>
+                        <td data-label="State">
                           {field.needsReview ? (
-                            <span className="badge badge-needs-verification" style={{ fontSize: '0.65rem' }}>Review</span>
+                            <span className="badge badge-needs-verification">Needs review</span>
                           ) : (
-                            <span className="badge badge-pass" style={{ fontSize: '0.65rem' }}>Verified</span>
+                            <span className="badge badge-pass">Not flagged</span>
                           )}
                         </td>
                       </tr>
@@ -327,208 +328,194 @@ export function InspectionDetailScreen() {
                 </table>
               </div>
             ) : (
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-                No structured declarations extracted.
+              <p className="muted" style={{ color: 'var(--color-ink-2)' }}>
+                No declarations were extracted.
               </p>
             )}
-          </div>
+          </section>
         </div>
 
-        {/* Right Column: Deterministic Rule Adjudication Findings */}
+        {/* Findings */}
         <div>
-          {/* Potential Non-Compliances Section */}
           {issueFindings.length > 0 && (
-            <div className="card" style={{ borderColor: 'rgba(239, 68, 68, 0.4)' }}>
-              <div className="card-title" style={{ color: '#f87171' }}>
-                <span>⚠️ Potential Non-Compliance Findings ({issueFindings.length})</span>
+            <section className="card finding-group" aria-labelledby="issues-title">
+              <div className="card-title">
+                <h2 id="issues-title" style={{ fontSize: 'var(--text-lg)' }}>
+                  Potential non-compliance ({issueFindings.length})
+                </h2>
               </div>
 
               {issueFindings.map((finding) => (
-                <div
-                  key={finding.id}
-                  className="finding-card"
-                  style={{
-                    borderColor: selectedFinding?.id === finding.id ? '#ef4444' : 'var(--border-light)',
-                    cursor: 'pointer',
-                  }}
-                  onClick={() => setSelectedFinding(finding)}
-                >
-                  <div className="finding-header">
-                    <div>
-                      <div className="finding-title">{finding.rule?.title || 'Mandatory Declaration Check'}</div>
-                      <div className="finding-rule">
-                        {finding.rule?.ruleCode} • {finding.ruleVersion?.clauseReference || 'LMPC 2011'}
-                      </div>
-                    </div>
-                    <span className="badge badge-potential">NON-COMPLIANT</span>
-                  </div>
-
-                  <p className="finding-desc">{finding.explanation}</p>
-
-                  <div style={{ marginTop: '0.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                      Review Status: <strong style={{ color: '#fff' }}>{finding.reviewerState}</strong>
+                <div key={finding.id} className="finding-card is-issue">
+                  <button
+                    type="button"
+                    className="finding-select"
+                    aria-pressed={selectedFinding?.id === finding.id}
+                    onClick={() => setSelectedFinding(finding)}
+                  >
+                    <span className="finding-header">
+                      <span>
+                        <span className="finding-title">{finding.rule?.title || 'Mandatory declaration check'}</span>
+                        <span className="finding-rule" style={{ display: 'block' }}>
+                          {finding.rule?.ruleCode} · {finding.ruleVersion?.clauseReference || 'LMPC 2011'}
+                        </span>
+                      </span>
+                      <OutcomeBadge outcome={finding.outcome} />
                     </span>
-                    {(user?.role === 'reviewer' || user?.role === 'administrator') && (
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setReviewingFinding(finding);
-                        }}
-                      >
-                        ⚖️ Review Action
+                    <span className="finding-desc" style={{ display: 'block' }}>
+                      {finding.explanation}
+                    </span>
+                  </button>
+
+                  <div className="finding-footer">
+                    <span>
+                      Review status: <strong style={{ color: 'var(--color-ink)' }}>{finding.reviewerState}</strong>
+                    </span>
+                    {canReview && (
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => setReviewingFinding(finding)}>
+                        Review finding<span className="visually-hidden"> {finding.rule?.ruleCode}</span>
                       </button>
                     )}
                   </div>
                 </div>
               ))}
-            </div>
+            </section>
           )}
 
-          {/* Needs Verification Section */}
           {reviewFindings.length > 0 && (
-            <div className="card" style={{ borderColor: 'rgba(245, 158, 11, 0.4)' }}>
-              <div className="card-title" style={{ color: '#fbbf24' }}>
-                <span>🔍 Needs Verification / Context Items ({reviewFindings.length})</span>
+            <section className="card finding-group" aria-labelledby="review-title">
+              <div className="card-title">
+                <h2 id="review-title" style={{ fontSize: 'var(--text-lg)' }}>
+                  Needs review ({reviewFindings.length})
+                </h2>
               </div>
 
               {reviewFindings.map((finding) => (
-                <div
-                  key={finding.id}
-                  className="finding-card"
-                  style={{
-                    borderColor: selectedFinding?.id === finding.id ? '#f59e0b' : 'var(--border-light)',
-                    cursor: 'pointer',
-                  }}
-                  onClick={() => setSelectedFinding(finding)}
-                >
-                  <div className="finding-header">
-                    <div>
-                      <div className="finding-title">{finding.rule?.title || 'Context Verification'}</div>
-                      <div className="finding-rule">
-                        {finding.rule?.ruleCode} • {finding.ruleVersion?.clauseReference || 'LMPC 2011'}
-                      </div>
-                    </div>
-                    <span className="badge badge-needs-verification">REVIEW</span>
-                  </div>
-
-                  <p className="finding-desc">{finding.explanation}</p>
+                <div key={finding.id} className="finding-card is-review">
+                  <button
+                    type="button"
+                    className="finding-select"
+                    aria-pressed={selectedFinding?.id === finding.id}
+                    onClick={() => setSelectedFinding(finding)}
+                  >
+                    <span className="finding-header">
+                      <span>
+                        <span className="finding-title">{finding.rule?.title || 'Context verification'}</span>
+                        <span className="finding-rule" style={{ display: 'block' }}>
+                          {finding.rule?.ruleCode} · {finding.ruleVersion?.clauseReference || 'LMPC 2011'}
+                        </span>
+                      </span>
+                      <OutcomeBadge outcome={finding.outcome} />
+                    </span>
+                    <span className="finding-desc" style={{ display: 'block' }}>
+                      {finding.explanation}
+                    </span>
+                  </button>
                 </div>
               ))}
-            </div>
+            </section>
           )}
 
-          {/* Passed Checks Section */}
-          <div className="card">
-            <div className="card-title" style={{ color: '#34d399' }}>
-              <span>✓ Verified Compliant Rules ({passedFindings.length})</span>
+          <section className="card finding-group" aria-labelledby="clear-title">
+            <div className="card-title">
+              <h2 id="clear-title" style={{ fontSize: 'var(--text-lg)' }}>
+                No issue found ({passedFindings.length})
+              </h2>
             </div>
 
             {passedFindings.map((finding) => (
-              <div
-                key={finding.id}
-                className="finding-card"
-                style={{
-                  borderColor: selectedFinding?.id === finding.id ? '#10b981' : 'var(--border-light)',
-                  cursor: 'pointer',
-                }}
-                onClick={() => setSelectedFinding(finding)}
-              >
-                <div className="finding-header">
-                  <div>
-                    <div className="finding-title">{finding.rule?.title}</div>
-                    <div className="finding-rule" style={{ color: 'var(--text-secondary)' }}>
-                      {finding.rule?.ruleCode} • {finding.ruleVersion?.clauseReference}
-                    </div>
-                  </div>
-                  <span className="badge badge-pass">PASS</span>
-                </div>
+              <div key={finding.id} className="finding-card is-clear">
+                <button
+                  type="button"
+                  className="finding-select"
+                  aria-pressed={selectedFinding?.id === finding.id}
+                  onClick={() => setSelectedFinding(finding)}
+                >
+                  <span className="finding-header">
+                    <span>
+                      <span className="finding-title">{finding.rule?.title}</span>
+                      <span className="finding-rule" style={{ display: 'block' }}>
+                        {finding.rule?.ruleCode} · {finding.ruleVersion?.clauseReference}
+                      </span>
+                    </span>
+                    <OutcomeBadge outcome={finding.outcome} />
+                  </span>
+                </button>
               </div>
             ))}
-          </div>
+          </section>
         </div>
       </div>
 
-      {/* Reviewer Action Modal */}
+      {/* Reviewer action dialog */}
       {reviewingFinding && (
         <div className="modal-backdrop">
-          <div className="modal-dialog">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h3 style={{ color: '#fff', fontSize: '1.2rem', fontWeight: 700 }}>
-                Human Officer Review Action
-              </h3>
-              <button
-                type="button"
-                className="btn-logout"
-                style={{ fontSize: '1.2rem' }}
-                onClick={() => setReviewingFinding(null)}
-              >
-                ✕
+          <div className="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="review-dialog-title">
+            <div className="card-title" style={{ marginBottom: 'var(--space-3)' }}>
+              <h2 id="review-dialog-title" className="modal-title">
+                Review finding
+              </h2>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setReviewingFinding(null)}>
+                Close
               </button>
             </div>
 
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '1rem' }}>
-              Adjudicating Finding for <strong>{reviewingFinding.rule?.ruleCode}</strong> ({reviewingFinding.ruleVersion?.clauseReference}):
+            <p style={{ color: 'var(--color-ink-2)', fontSize: 'var(--text-sm)', marginBottom: 'var(--space-4)' }}>
+              Finding <strong style={{ color: 'var(--color-ink)' }}>{reviewingFinding.rule?.ruleCode}</strong> ({reviewingFinding.ruleVersion?.clauseReference})
             </p>
 
             <form onSubmit={handleReviewSubmit}>
               <div className="form-group">
-                <label className="form-label">Review Decision</label>
+                <label className="form-label" htmlFor="review-decision">
+                  Decision
+                </label>
                 <select
+                  id="review-decision"
                   className="form-input"
                   value={reviewDecision}
                   onChange={(e) => setReviewDecision(e.target.value === 'reject' ? 'reject' : e.target.value === 'edit' ? 'edit' : 'confirm')}
                 >
-                  <option value="confirm">Confirm Finding (Endorse Potential Non-Compliance)</option>
-                  <option value="reject">Reject Finding (False Positive / Not Actionable)</option>
-                  <option value="edit">Edit Finding Outcome</option>
+                  <option value="confirm">Confirm as potential non-compliance</option>
+                  <option value="reject">Reject (not actionable)</option>
+                  <option value="edit">Change the outcome</option>
                 </select>
               </div>
 
               {reviewDecision === 'edit' && (
                 <div className="form-group">
-                  <label className="form-label">Adjusted Statutory Outcome</label>
-                  <select
-                    className="form-input"
-                    value={editedOutcome}
-                    onChange={(e) => setEditedOutcome(e.target.value)}
-                  >
-                    <option value="PASS">PASS (Compliant)</option>
-                    <option value="POTENTIAL_NON_COMPLIANCE">POTENTIAL NON-COMPLIANCE</option>
-                    <option value="NEEDS_VERIFICATION">NEEDS VERIFICATION</option>
-                    <option value="NOT_APPLICABLE">NOT APPLICABLE</option>
+                  <label className="form-label" htmlFor="review-outcome">
+                    New outcome
+                  </label>
+                  <select id="review-outcome" className="form-input" value={editedOutcome} onChange={(e) => setEditedOutcome(e.target.value)}>
+                    <option value="PASS">No issue found</option>
+                    <option value="POTENTIAL_NON_COMPLIANCE">Potential non-compliance</option>
+                    <option value="NEEDS_VERIFICATION">Needs review</option>
+                    <option value="NOT_APPLICABLE">Not applicable</option>
                   </select>
                 </div>
               )}
 
               <div className="form-group">
-                <label className="form-label">Officer Justification / Review Note</label>
+                <label className="form-label" htmlFor="review-note">
+                  Reason for this decision
+                </label>
                 <textarea
+                  id="review-note"
                   className="form-input"
                   rows={3}
                   value={reviewNote}
                   onChange={(e) => setReviewNote(e.target.value)}
-                  placeholder="State statutory rationale for this adjudication decision..."
+                  placeholder="Write the reason for this decision"
                   required
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1.5rem' }}>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => setReviewingFinding(null)}
-                >
-                  Cancel
+              <div style={{ display: 'flex', flexDirection: 'column-reverse', gap: 'var(--space-2)', marginTop: 'var(--space-5)' }}>
+                <button type="submit" className="btn btn-primary btn-block" disabled={reviewLoading}>
+                  {reviewLoading ? 'Saving…' : 'Save review'}
                 </button>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={reviewLoading}
-                >
-                  {reviewLoading ? 'Recording Action...' : 'Save Review Action'}
+                <button type="button" className="btn btn-secondary btn-block" onClick={() => setReviewingFinding(null)}>
+                  Cancel
                 </button>
               </div>
             </form>

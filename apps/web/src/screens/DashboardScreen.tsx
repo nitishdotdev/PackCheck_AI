@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { errorMessage, apiListInspections, getStoredUser, type Inspection } from '../lib/api';
+import { OutcomeBadge } from '../components/OutcomeBadge';
 
 export function DashboardScreen() {
   const user = getStoredUser();
@@ -25,7 +26,7 @@ export function DashboardScreen() {
   };
 
   const total = inspections.length;
-  const passCount = inspections.filter((i) => i.overallOutcome === 'PASS').length;
+  const clearCount = inspections.filter((i) => i.overallOutcome === 'PASS').length;
   const issueCount = inspections.filter((i) => i.overallOutcome === 'POTENTIAL_NON_COMPLIANCE').length;
   const reviewCount = inspections.filter((i) => i.overallOutcome === 'NEEDS_VERIFICATION' || i.status === 'review_pending').length;
 
@@ -33,116 +34,95 @@ export function DashboardScreen() {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Executive Inspection Dashboard</h1>
-          <p className="page-subtitle">
-            Welcome, {user?.displayName || 'Officer'} • Legal Metrology Department Circle
-          </p>
+          <h1 className="page-title">Dashboard</h1>
+          <p className="page-subtitle">Signed in as {user?.displayName || 'Officer'}. Start an inspection or review recent results.</p>
         </div>
-        <Link to="/inspections/new" className="btn btn-primary">
-          + Start New Inspection
-        </Link>
       </div>
 
-      {/* Metrics Row */}
-      <div className="grid-4" style={{ marginBottom: '2rem' }}>
+      <section className="hero-card reveal" aria-labelledby="pipeline-title">
+        <p className="card-kicker">Legal Metrology (LMPC Rules, 2011)</p>
+        <h2 id="pipeline-title" style={{ fontSize: 'var(--text-xl)', marginTop: 'var(--space-1)' }}>
+          Photograph a package label and check it against the rules
+        </h2>
+        <p className="muted" style={{ marginTop: 'var(--space-2)', color: 'var(--color-ink-2)' }}>
+          Findings are shown as potential non-compliance, needs review, or no issue found, each with its evidence and rule version. A finding is not a legal verdict.
+        </p>
+        <div style={{ marginTop: 'var(--space-4)' }}>
+          <Link to="/inspections/new" className="btn btn-primary">
+            Start a new inspection
+          </Link>
+        </div>
+      </section>
+
+      <div className="grid-4 reveal" style={{ marginBottom: 'var(--space-4)' }}>
         <div className="stat-card">
-          <span className="stat-label">Total Audits</span>
+          <span className="stat-label">Inspections shown</span>
           <span className="stat-value">{total}</span>
         </div>
-        <div className="stat-card" style={{ borderColor: 'rgba(16, 185, 129, 0.4)' }}>
-          <span className="stat-label" style={{ color: 'var(--accent-green)' }}>Compliant (PASS)</span>
-          <span className="stat-value" style={{ color: 'var(--accent-green)' }}>{passCount}</span>
+        <div className="stat-card is-clear">
+          <span className="stat-label">No issue found</span>
+          <span className="stat-value">{clearCount}</span>
         </div>
-        <div className="stat-card" style={{ borderColor: 'rgba(239, 68, 68, 0.4)' }}>
-          <span className="stat-label" style={{ color: 'var(--accent-red)' }}>Potential Non-Compliance</span>
-          <span className="stat-value" style={{ color: 'var(--accent-red)' }}>{issueCount}</span>
+        <div className="stat-card is-issue">
+          <span className="stat-label">Potential non-compliance</span>
+          <span className="stat-value">{issueCount}</span>
         </div>
-        <div className="stat-card" style={{ borderColor: 'rgba(245, 158, 11, 0.4)' }}>
-          <span className="stat-label" style={{ color: 'var(--accent-saffron)' }}>Needs Verification</span>
-          <span className="stat-value" style={{ color: 'var(--accent-saffron)' }}>{reviewCount}</span>
-        </div>
-      </div>
-
-      {/* Quick Launch & Guidelines Card */}
-      <div className="card" style={{ background: 'linear-gradient(135deg, #131f37, #1e293b)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#fff' }}>
-              Standard Compliance Pipeline (LMPC Rules, 2011)
-            </h3>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '0.25rem' }}>
-              Every declaration is evaluated through deterministic validation operators with statutory evidence linking.
-            </p>
-          </div>
-          <Link to="/inspections/new" className="btn btn-primary">
-            Launch Inspection Engine →
-          </Link>
+        <div className="stat-card is-review">
+          <span className="stat-label">Needs review</span>
+          <span className="stat-value">{reviewCount}</span>
         </div>
       </div>
 
-      {/* Recent Inspections Table */}
-      <div className="card">
+      <section className="card" aria-labelledby="recent-title">
         <div className="card-title">
-          <span>Recent Audited Packages</span>
-          <Link to="/history" style={{ fontSize: '0.85rem', color: '#60a5fa', textDecoration: 'none' }}>
-            View All →
-          </Link>
+          <h2 id="recent-title" style={{ fontSize: 'var(--text-lg)' }}>
+            Recent inspections
+          </h2>
+          <Link to="/history">All inspections</Link>
         </div>
 
         {loading ? (
-          <p style={{ color: 'var(--text-muted)', padding: '1rem 0' }}>Loading inspection records...</p>
+          <p className="empty-state">Loading inspections…</p>
         ) : error ? (
-          <p style={{ color: '#f87171', padding: '1rem 0' }}>{error}</p>
+          <p role="alert" className="notice">
+            {error}
+          </p>
         ) : inspections.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '2rem' }}>
-            <p style={{ color: 'var(--text-muted)' }}>No inspections recorded yet.</p>
-            <Link to="/inspections/new" className="btn btn-secondary btn-sm" style={{ marginTop: '0.75rem' }}>
-              Create First Inspection
+          <div className="empty-state">
+            <p>No inspections yet.</p>
+            <Link to="/inspections/new" className="btn btn-secondary btn-sm">
+              Start the first inspection
             </Link>
           </div>
         ) : (
           <div className="table-container">
-            <table className="data-table">
+            <table className="data-table reveal">
+              <caption className="visually-hidden">Eight most recent inspections</caption>
               <thead>
                 <tr>
-                  <th>Reference ID</th>
-                  <th>Location / Note</th>
-                  <th>Inspection Date</th>
-                  <th>Status</th>
-                  <th>Outcome</th>
-                  <th>Action</th>
+                  <th scope="col">Reference</th>
+                  <th scope="col">Description</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Outcome</th>
+                  <th scope="col">
+                    <span className="visually-hidden">Open</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {inspections.slice(0, 8).map((item) => (
                   <tr key={item.id}>
-                    <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
-                      {item.id.slice(0, 8)}...
+                    <td className="cell-primary mono" data-label="Reference">
+                      {item.id.slice(0, 8)}…
                     </td>
-                    <td>{item.locationNote || 'Package Specimen'}</td>
-                    <td>{item.referenceDate}</td>
-                    <td>
-                      <span className="badge badge-na" style={{ fontSize: '0.7rem' }}>
-                        {item.status.replace(/_/g, ' ')}
-                      </span>
+                    <td className="cell-wrap" data-label="Description">{item.locationNote || 'Package specimen'}</td>
+                    <td data-label="Date">{item.referenceDate}</td>
+                    <td data-label="Outcome">
+                      <OutcomeBadge outcome={item.overallOutcome} />
                     </td>
-                    <td>
-                      {item.overallOutcome === 'PASS' && (
-                        <span className="badge badge-pass">PASS</span>
-                      )}
-                      {item.overallOutcome === 'POTENTIAL_NON_COMPLIANCE' && (
-                        <span className="badge badge-potential">NON-COMPLIANT</span>
-                      )}
-                      {item.overallOutcome === 'NEEDS_VERIFICATION' && (
-                        <span className="badge badge-needs-verification">REVIEW</span>
-                      )}
-                      {!item.overallOutcome && (
-                        <span className="badge badge-na">PENDING</span>
-                      )}
-                    </td>
-                    <td>
+                    <td className="cell-action">
                       <Link to={`/inspections/${item.id}`} className="btn btn-secondary btn-sm">
-                        View Results
+                        View results<span className="visually-hidden"> for {item.id.slice(0, 8)}</span>
                       </Link>
                     </td>
                   </tr>
@@ -151,7 +131,7 @@ export function DashboardScreen() {
             </table>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

@@ -16,7 +16,7 @@ export function RegulatoryAdminScreen() {
       const res = await apiListRules();
       setRules(res.items || []);
     } catch (err: unknown) {
-      setError(errorMessage(err, 'Failed to load statutory rules matrix'));
+      setError(errorMessage(err, 'Failed to load the rule catalog'));
     } finally {
       setLoading(false);
     }
@@ -26,65 +26,59 @@ export function RegulatoryAdminScreen() {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Regulatory Authority & Rule Catalog</h1>
-          <p className="page-subtitle">
-            Legal Metrology (Packaged Commodities) Rules, 2011 • Department of Consumer Affairs
-          </p>
+          <h1 className="page-title">Rules</h1>
+          <p className="page-subtitle">Rule catalog for Legal Metrology (Packaged Commodities) Rules, 2011.</p>
         </div>
       </div>
 
-      <div className="card" style={{ background: 'linear-gradient(135deg, #131f37, #1e293b)' }}>
-        <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff' }}>
-          Statutory Authority Hierarchy
-        </h3>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '0.25rem' }}>
-          Rules are verified against Official Gazette notifications, India Code legislation, and Department of Consumer Affairs guidelines. All historical rule versions are immutable.
-        </p>
-      </div>
-
-      <div className="card">
+      <section className="card" aria-labelledby="catalog-title">
         <div className="card-title">
-          <span>Active P0 Compliance Rule Catalog</span>
-          <span className="badge badge-pass">Verified Active</span>
+          <h2 id="catalog-title" style={{ fontSize: 'var(--text-lg)' }}>
+            Catalog entries
+          </h2>
+          <span className="card-kicker">Status as stored</span>
         </div>
+
+        <p className="muted" style={{ color: 'var(--color-ink-2)', marginBottom: 'var(--space-3)', fontSize: 'var(--text-sm)' }}>
+          Each entry shows the version status recorded in the catalog. Historical versions are kept.
+        </p>
 
         {loading ? (
-          <p style={{ color: 'var(--text-muted)', padding: '1.5rem 0', textAlign: 'center' }}>
-            Loading regulatory catalog...
-          </p>
+          <p className="empty-state">Loading rules…</p>
         ) : error ? (
-          <p style={{ color: '#f87171', padding: '1.5rem 0', textAlign: 'center' }}>{error}</p>
+          <p role="alert" className="notice">
+            {error}
+          </p>
+        ) : rules.length === 0 ? (
+          <p className="empty-state">No rules are in the catalog.</p>
         ) : (
           <div className="table-container">
-            <table className="data-table">
+            <table className="data-table reveal">
+              <caption className="visually-hidden">Rules in the catalog</caption>
               <thead>
                 <tr>
-                  <th>Rule ID</th>
-                  <th>Statutory Mandate</th>
-                  <th>Legal Metrology Clause</th>
-                  <th>Adjudication Type</th>
-                  <th>Status</th>
+                  <th scope="col">Rule</th>
+                  <th scope="col">Requirement</th>
+                  <th scope="col">Clause</th>
+                  <th scope="col">Evaluation</th>
+                  <th scope="col">Version status</th>
                 </tr>
               </thead>
               <tbody>
                 {rules.map((rule) => (
                   <tr key={rule.id}>
-                    <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--accent-saffron)' }}>
+                    <td className="cell-primary mono" data-label="Rule" style={{ fontWeight: 700 }}>
                       {rule.ruleCode}
                     </td>
-                    <td style={{ fontWeight: 600, color: '#fff' }}>{rule.title}</td>
-                    <td style={{ color: 'var(--text-secondary)' }}>
-                      {rule.clauseReference || 'LMPC Rules 2011'}
+                    <td data-label="Requirement" style={{ fontWeight: 600 }}>
+                      {rule.title}
                     </td>
-                    <td>
-                      <span className="badge badge-na" style={{ fontSize: '0.7rem' }}>
-                        Deterministic
-                      </span>
+                    <td data-label="Clause">{rule.clauseReference || 'LMPC Rules 2011'}</td>
+                    <td data-label="Evaluation">
+                      <span className="badge badge-na">Rule engine</span>
                     </td>
-                    <td>
-                      <span className="badge badge-pass" style={{ fontSize: '0.7rem' }}>
-                        ACTIVE
-                      </span>
+                    <td data-label="Version status">
+                      <span className="badge badge-na">{rule.latestVersionStatus ?? 'Not returned'}</span>
                     </td>
                   </tr>
                 ))}
@@ -92,7 +86,7 @@ export function RegulatoryAdminScreen() {
             </table>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

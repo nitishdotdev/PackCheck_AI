@@ -32,6 +32,26 @@ const SAMPLE_PRESETS = [
   },
 ];
 
+const STEPS = [
+  { num: 1, label: 'Intake' },
+  { num: 2, label: 'Upload' },
+  { num: 3, label: 'Quality' },
+  { num: 4, label: 'OCR' },
+  { num: 5, label: 'Facts' },
+  { num: 6, label: 'Rules' },
+  { num: 7, label: 'Done' },
+];
+
+const STEP_MESSAGES: Record<number, string> = {
+  1: 'Creating the inspection record…',
+  2: 'Uploading the image…',
+  3: 'Checking image quality and resolution…',
+  4: 'Reading text from the principal display panel…',
+  5: 'Structuring the extracted declarations…',
+  6: 'Evaluating the rules…',
+  7: 'Linking evidence and finishing…',
+};
+
 export function NewInspectionScreen() {
   const navigate = useNavigate();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -56,7 +76,7 @@ export function NewInspectionScreen() {
     setSelectedPreset(preset.id);
     setLocationNote(`${preset.title} • ${preset.location}`);
     setReferenceDate(preset.date);
-    
+
     // Create a virtual file with specimen filename
     const dummyBlob = new Blob(['sample-specimen-bytes'], { type: 'image/jpeg' });
     const virtualFile = new File([dummyBlob], preset.filename, { type: 'image/jpeg' });
@@ -67,7 +87,7 @@ export function NewInspectionScreen() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFile) {
-      setError('Please upload a packaging image or select a sample specimen.');
+      setError('Take a photo or choose an image first, or pick a sample specimen.');
       return;
     }
 
@@ -98,159 +118,144 @@ export function NewInspectionScreen() {
       // Redirect to Inspection Results page
       navigate(`/inspections/${inspection.id}`);
     } catch (err: unknown) {
-      setError(errorMessage(err, 'Inspection pipeline failed. Please check backend.'));
+      setError(errorMessage(err, 'The inspection could not be completed. Check the connection and try again.'));
       setIsProcessing(false);
     }
   };
 
   return (
-    <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+    <div style={{ maxWidth: '880px' }}>
       <div className="page-header">
         <div>
-          <h1 className="page-title">New Packaged Commodity Inspection</h1>
-          <p className="page-subtitle">
-            Upload physical packaging photographs or test specimens for statutory compliance adjudication.
-          </p>
+          <h1 className="page-title">New inspection</h1>
+          <p className="page-subtitle">Photograph the principal display panel, or choose an existing image.</p>
         </div>
       </div>
 
       {error && (
-        <div style={{ backgroundColor: 'rgba(239, 68, 68, 0.2)', border: '1px solid rgba(239, 68, 68, 0.4)', color: '#fca5a5', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
+        <div role="alert" className="notice">
           {error}
         </div>
       )}
 
-      {/* Stepper Display During Processing */}
       {isProcessing ? (
-        <div className="card" style={{ textAlign: 'center', padding: '3rem 2rem' }}>
-          <h3 style={{ fontSize: '1.4rem', fontWeight: 700, color: '#fff', marginBottom: '1rem' }}>
-            Running Automated Statutory Compliance Pipeline
-          </h3>
-          <p style={{ color: 'var(--text-secondary)', marginBottom: '2.5rem' }}>
-            Processing specimen declarations through deterministic Legal Metrology rules...
+        <section className="card processing reveal" aria-live="polite" aria-busy="true">
+          <h2 style={{ fontSize: 'var(--text-xl)' }}>Checking the label</h2>
+          <p className="muted" style={{ color: 'var(--color-ink-2)', marginTop: 'var(--space-1)' }}>
+            Each step is recorded with the inspection.
           </p>
 
-          <div className="stepper">
-            {[
-              { num: 1, label: 'Intake' },
-              { num: 2, label: 'Ingestion' },
-              { num: 3, label: 'Quality' },
-              { num: 4, label: 'Vision OCR' },
-              { num: 5, label: 'Facts' },
-              { num: 6, label: 'Rule Engine' },
-              { num: 7, label: 'Adjudication' },
-            ].map((step) => (
-              <div
+          <ol className="stepper" style={{ listStyle: 'none', padding: 0 }}>
+            {STEPS.map((step) => (
+              <li
                 key={step.num}
                 className={`step-item ${currentStep === step.num ? 'active' : currentStep > step.num ? 'complete' : ''}`}
+                aria-current={currentStep === step.num ? 'step' : undefined}
               >
-                <div className="step-bubble">
-                  {currentStep > step.num ? '✓' : step.num}
-                </div>
-                <span className="step-label">{step.label}</span>
-              </div>
+                <span className="step-bubble">{currentStep > step.num ? '✓' : step.num}</span>
+                <span className="step-label">
+                  {step.label}
+                  {currentStep > step.num && <span className="visually-hidden"> (done)</span>}
+                </span>
+              </li>
             ))}
-          </div>
+          </ol>
 
-          <div style={{ marginTop: '2rem', display: 'inline-flex', alignItems: 'center', gap: '0.75rem', backgroundColor: 'var(--bg-surface)', padding: '0.75rem 1.5rem', borderRadius: '9999px' }}>
-            <div className="badge badge-needs-verification" style={{ animation: 'pulse 1.5s infinite' }}>
-              ● PROCESSING
-            </div>
-            <span style={{ fontSize: '0.85rem', color: '#fff' }}>
-              {currentStep === 1 && 'Initializing inspection record in PostgreSQL...'}
-              {currentStep === 2 && 'Uploading specimen image to object storage...'}
-              {currentStep === 3 && 'Validating image quality & resolution...'}
-              {currentStep === 4 && 'Running multimodal OCR on Principal Display Panel...'}
-              {currentStep === 5 && 'Structuring and normalizing extracted declarations...'}
-              {currentStep === 6 && 'Evaluating active LMPC 2011 deterministic rules...'}
-              {currentStep === 7 && 'Linking evidence coordinates and finalizing findings...'}
-            </span>
+          <div className="processing-line">
+            <span className="badge badge-review status-pulse">Working</span>
+            <span>{STEP_MESSAGES[currentStep] ?? 'Starting…'}</span>
           </div>
-        </div>
+        </section>
       ) : (
         <form onSubmit={handleSubmit}>
-          {/* Quick Presets Row */}
-          <div className="card">
+          {/* Camera and upload: the primary action on phones */}
+          <section className="card" aria-labelledby="capture-title">
             <div className="card-title">
-              <span>1-Click Test Specimen Presets (SIH Demo)</span>
-              <span className="badge badge-needs-verification">Demo Helper</span>
-            </div>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '1rem' }}>
-              Select a pre-configured packaged commodity specimen to test specific rule conditions instantly:
-            </p>
-            <div className="grid-3">
-              {SAMPLE_PRESETS.map((preset) => (
-                <div
-                  key={preset.id}
-                  className="specimen-chip"
-                  style={{
-                    border: selectedPreset === preset.id ? '2px solid #3b82f6' : '1px solid var(--border-light)',
-                    backgroundColor: selectedPreset === preset.id ? 'rgba(59, 130, 246, 0.15)' : 'var(--bg-surface)',
-                  }}
-                  onClick={() => handleSelectPreset(preset)}
-                >
-                  <div style={{ fontWeight: 700, color: '#fff', fontSize: '0.9rem' }}>{preset.title}</div>
-                  <div style={{ color: 'var(--accent-saffron)', fontSize: '0.75rem', marginTop: '0.25rem' }}>
-                    {preset.desc}
-                  </div>
-                  <div style={{ color: 'var(--text-muted)', fontSize: '0.7rem', marginTop: '0.5rem' }}>
-                    📁 {preset.filename}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Upload Dropzone */}
-          <div className="card">
-            <div className="card-title">
-              <span>Custom Specimen Label Upload</span>
+              <h2 id="capture-title" style={{ fontSize: 'var(--text-lg)' }}>
+                Label photo
+              </h2>
             </div>
 
-            <label className="dropzone" htmlFor="file-upload">
-              <input
-                id="file-upload"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                style={{ display: 'none' }}
-                onChange={handleFileChange}
-              />
-              <div className="dropzone-icon">📷</div>
-              <div>
-                <span style={{ fontWeight: 600, color: '#60a5fa' }}>Click to upload</span> or drag and drop image
-              </div>
-              <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                PNG, JPG or WebP packaging images (Principal Display Panel)
-              </p>
-              {selectedFile && (
-                <div className="badge badge-pass" style={{ marginTop: '0.5rem' }}>
-                  ✓ Selected: {selectedFile.name} ({(selectedFile.size / 1024).toFixed(1)} KB)
-                </div>
-              )}
-            </label>
-
-            {previewUrl && (
-              <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
-                <p className="form-label">Specimen Preview</p>
-                <img
-                  src={previewUrl}
-                  alt="Specimen Preview"
-                  style={{ maxWidth: '100%', maxHeight: '300px', borderRadius: '8px', border: '1px solid var(--border-light)' }}
+            <div className="capture-actions">
+              <label className="capture-card is-primary">
+                <span className="capture-card-title">Take a photo</span>
+                <span className="capture-card-text">Opens the rear camera on a phone.</span>
+                <input
+                  id="capture-camera"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleFileChange}
                 />
+              </label>
+
+              <label className="capture-card">
+                <span className="capture-card-title">Choose an existing image</span>
+                <span className="capture-card-text">JPEG, PNG or WebP from your files or gallery.</span>
+                <input id="capture-gallery" type="file" accept="image/*" onChange={handleFileChange} />
+              </label>
+            </div>
+
+            {selectedFile && (
+              <div className="file-status" role="status">
+                <span className="badge badge-pass">Image ready</span>
+                <span>
+                  {selectedFile.name} · {(selectedFile.size / 1024).toFixed(1)} KB
+                </span>
               </div>
             )}
-          </div>
 
-          {/* Specimen Metadata */}
-          <div className="card">
+            {previewUrl && (
+              <div className="specimen-preview">
+                <span className="form-label">Preview</span>
+                <img src={previewUrl} alt="Preview of the selected label image" />
+              </div>
+            )}
+          </section>
+
+          {/* Sample specimens for demonstration */}
+          <section className="card" aria-labelledby="presets-title">
             <div className="card-title">
-              <span>Inspection Parameters</span>
+              <h2 id="presets-title" style={{ fontSize: 'var(--text-lg)' }}>
+                Sample specimens
+              </h2>
+              <span className="badge badge-review">Demo</span>
+            </div>
+            <p className="muted" style={{ color: 'var(--color-ink-2)', marginBottom: 'var(--space-3)' }}>
+              Pick a sample to fill the form with a demonstration specimen.
+            </p>
+            <div className="preset-grid">
+              {SAMPLE_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className="specimen-chip"
+                  aria-pressed={selectedPreset === preset.id}
+                  onClick={() => handleSelectPreset(preset)}
+                >
+                  <span className="specimen-chip-title">{preset.title}</span>
+                  <span className="specimen-chip-desc">{preset.desc}</span>
+                  <span className="specimen-chip-file">{preset.filename}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* Inspection parameters */}
+          <section className="card" aria-labelledby="params-title">
+            <div className="card-title">
+              <h2 id="params-title" style={{ fontSize: 'var(--text-lg)' }}>
+                Details
+              </h2>
             </div>
 
             <div className="grid-2">
               <div className="form-group">
-                <label className="form-label">Inspection Reference Date</label>
+                <label className="form-label" htmlFor="reference-date">
+                  Reference date
+                </label>
                 <input
+                  id="reference-date"
                   type="date"
                   className="form-input"
                   value={referenceDate}
@@ -260,26 +265,25 @@ export function NewInspectionScreen() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Location / Audit Description</label>
+                <label className="form-label" htmlFor="location-note">
+                  Location or description
+                </label>
                 <input
+                  id="location-note"
                   type="text"
                   className="form-input"
                   value={locationNote}
                   onChange={(e) => setLocationNote(e.target.value)}
-                  placeholder="e.g. Retail Store Shelf Scan, Connaught Place"
+                  placeholder="For example: Shelf audit, Connaught Place"
                   required
                 />
               </div>
             </div>
 
-            <button
-              type="submit"
-              className="btn btn-primary"
-              style={{ width: '100%', padding: '0.85rem', fontSize: '1rem', marginTop: '1rem' }}
-            >
-              🚀 Submit Specimen for Legal Metrology Adjudication
+            <button type="submit" className="btn btn-primary btn-block" style={{ minHeight: '52px', fontSize: 'var(--text-lg)' }}>
+              Run inspection
             </button>
-          </div>
+          </section>
         </form>
       )}
     </div>
