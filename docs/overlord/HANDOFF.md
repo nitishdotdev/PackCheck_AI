@@ -14,7 +14,7 @@ Consolidate and ship PackCheck AI (SIH 2026 PS26034): AI-assisted packaged-commo
 
 ## Current branch and commits
 - Branch: `overlord/checkpoint-1-baseline-security` (pushed).
-- All work is committed and pushed. Remote head verified equal to local (`0cca777`).
+- All work is committed and pushed. Code head is `0cca777`; this record commit is `a1c3732`. Always check `git rev-parse HEAD` and `git ls-remote origin refs/heads/overlord/checkpoint-1-baseline-security`.
 - `main` is at `2b79142`. No PR is open (see Blockers).
 
 ## Current architecture
